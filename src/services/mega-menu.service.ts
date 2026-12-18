@@ -54,23 +54,31 @@ export async function fetchMegaMenuFromApi(): Promise<MegaMenuData> {
               id: string;
               name: string;
               slug: string;
-              items?: Array<string | MegaMenuChildItem>;
+              items?: Array<
+                string | (MegaMenuChildItem & { isActive?: boolean })
+              >;
               sections?: {
                 title?: string;
-                items?: Array<string | MegaMenuChildItem>;
+                items?: Array<
+                  string | (MegaMenuChildItem & { isActive?: boolean })
+                >;
               }[];
               cta?: { label?: string; href?: string };
             }) => {
-              const rawItems: Array<string | MegaMenuChildItem> =
+              const rawItems: Array<
+                string | (MegaMenuChildItem & { isActive?: boolean })
+              > =
                 Array.isArray(s.items) && s.items.length > 0
                   ? s.items
                   : (s.sections ?? []).flatMap((sec) => sec.items ?? []);
 
-              const items: MegaMenuChildItem[] = rawItems.map((it) =>
-                typeof it === "string"
-                  ? { label: it }
-                  : { label: it.label, href: it.href || undefined },
-              );
+              const items: MegaMenuChildItem[] = rawItems
+                .filter((it) => typeof it === "string" || it.isActive !== false)
+                .map((it) =>
+                  typeof it === "string"
+                    ? { label: it }
+                    : { label: it.label, href: it.href || undefined },
+                );
 
               return {
                 id: s.id,
