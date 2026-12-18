@@ -4,12 +4,12 @@ import * as React from "react";
 import { useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { CaretDown, ArrowRight } from "@phosphor-icons/react";
+import type { MegaMenuProgram, MegaMenuSolution } from "@/data/mega-menu.data";
 import {
-  MEGA_MENU_PROGRAMS,
-  MEGA_MENU_SOLUTIONS,
-  MEGA_MENU_DEFAULT_SOLUTION_ID,
-} from "@/data/mega-menu.data";
-import type { MegaMenuSolution } from "@/data/mega-menu.data";
+  fetchMegaMenuFromApi,
+  getFallbackMegaMenu,
+  type MegaMenuData,
+} from "@/services/mega-menu.service";
 
 let gsapInstance: any = null;
 const loadGsap = async () => {
@@ -33,16 +33,27 @@ interface MegaMenuProps {
 /* ── Desktop Mega Menu ────────────────────────────────── */
 
 const DesktopMegaMenu = ({
-  showSolidHeader,
   pathname,
-}: Pick<MegaMenuProps, "showSolidHeader" | "pathname">) => {
+  activities,
+  solutions,
+  defaultSolutionId,
+}: Pick<MegaMenuProps, "showSolidHeader" | "pathname"> & {
+  activities: MegaMenuProgram[];
+  solutions: MegaMenuSolution[];
+  defaultSolutionId: string;
+}) => {
   const [isOpen, setIsOpen] = React.useState(false);
-  const [activeSolutionId, setActiveSolutionId] = React.useState(
-    MEGA_MENU_DEFAULT_SOLUTION_ID,
-  );
-  const [visibleSolutionId, setVisibleSolutionId] = React.useState(
-    MEGA_MENU_DEFAULT_SOLUTION_ID,
-  );
+  const [activeSolutionId, setActiveSolutionId] =
+    React.useState(defaultSolutionId);
+  const [visibleSolutionId, setVisibleSolutionId] =
+    React.useState(defaultSolutionId);
+
+  const resolvedSolutionId = solutions.some((s) => s.id === activeSolutionId)
+    ? activeSolutionId
+    : defaultSolutionId;
+  const resolvedVisibleId = solutions.some((s) => s.id === visibleSolutionId)
+    ? visibleSolutionId
+    : defaultSolutionId;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -101,9 +112,7 @@ const DesktopMegaMenu = ({
     setActiveSolutionId(solutionId);
   }, []);
 
-  const activeSolution = MEGA_MENU_SOLUTIONS.find(
-    (s) => s.id === activeSolutionId,
-  );
+  const activeSolution = solutions.find((s) => s.id === resolvedSolutionId);
 
   /* ── GSAP panel animation ── */
   useEffect(() => {
@@ -142,10 +151,10 @@ const DesktopMegaMenu = ({
   useEffect(() => {
     // When activeSolution changes, fade out then swap content
     const timer = setTimeout(() => {
-      setVisibleSolutionId(activeSolutionId);
+      setVisibleSolutionId(resolvedSolutionId);
     }, 50);
     return () => clearTimeout(timer);
-  }, [activeSolutionId]);
+  }, [resolvedSolutionId]);
 
   /* ── Close on route change ── */
   const prevPathnameRef = useRef(pathname);
@@ -200,8 +209,8 @@ const DesktopMegaMenu = ({
                 Hoạt động
               </Link>
               <ul role="menu" aria-label="Hoạt động">
-                {MEGA_MENU_PROGRAMS.map((program) => (
-                  <li key={program.label} role="none">
+                {activities.map((program) => (
+                  <li key={`${program.label}-${program.href}`} role="none">
                     <Link
                       href={program.href}
                       prefetch={false}
@@ -226,7 +235,7 @@ const DesktopMegaMenu = ({
                 Giải pháp
               </span>
               <ul role="menu" aria-label="Giải pháp">
-                {MEGA_MENU_SOLUTIONS.map((solution) => (
+                {solutions.map((solution) => (
                   <li key={solution.id} role="none">
                     <Link
                       href={solution.cta.href || `/solution/${solution.slug}`}
@@ -234,14 +243,14 @@ const DesktopMegaMenu = ({
                       role="menuitem"
                       tabIndex={0}
                       className="mega-menu-solution-item block w-full text-left font-heading text-sm font-medium"
-                      data-active={activeSolutionId === solution.id}
+                      data-active={resolvedSolutionId === solution.id}
                       onMouseEnter={() => handleSolutionHover(solution.id)}
                       onClick={() => {
                         handleSolutionClick(solution.id);
                         setIsOpen(false);
                       }}
                       aria-current={
-                        activeSolutionId === solution.id ? "true" : undefined
+                        resolvedSolutionId === solution.id ? "true" : undefined
                       }
                     >
                       {solution.name}
@@ -259,7 +268,7 @@ const DesktopMegaMenu = ({
               {activeSolution && (
                 <SolutionDetail
                   solution={activeSolution}
-                  isVisible={visibleSolutionId === activeSolution.id}
+                  isVisible={resolvedVisibleId === activeSolution.id}
                   onNavigate={() => setIsOpen(false)}
                 />
               )}
@@ -341,7 +350,12 @@ const SolutionDetail = ({
 
 const MobileMegaMenu = ({
   onMobileNavigate,
-}: Pick<MegaMenuProps, "onMobileNavigate">) => {
+  activities,
+  solutions,
+}: Pick<MegaMenuProps, "onMobileNavigate"> & {
+  activities: MegaMenuProgram[];
+  solutions: MegaMenuSolution[];
+}) => {
   const [isProgramsOpen, setIsProgramsOpen] = React.useState(false);
   const [isSolutionsOpen, setIsSolutionsOpen] = React.useState(false);
   const [activeSolutionId, setActiveSolutionId] = React.useState<string | null>(
@@ -448,9 +462,9 @@ const MobileMegaMenu = ({
           className="mega-menu-mobile-content overflow-hidden"
           style={{ height: 0, opacity: 0 }}
         >
-          {MEGA_MENU_PROGRAMS.map((program) => (
+          {activities.map((program) => (
             <Link
-              key={program.label}
+              key={`${program.label}-${program.href}`}
               href={program.href}
               prefetch={false}
               onClick={onMobileNavigate}
@@ -482,7 +496,7 @@ const MobileMegaMenu = ({
           className="mega-menu-mobile-content overflow-hidden"
           style={{ height: 0, opacity: 0 }}
         >
-          {MEGA_MENU_SOLUTIONS.map((solution) => (
+          {solutions.map((solution) => (
             <div key={solution.id} className="mb-1">
               <button
                 type="button"
@@ -549,27 +563,65 @@ export const MegaMenu = ({
   pathname,
   onMobileNavigate,
 }: MegaMenuProps) => {
+  const fallback = getFallbackMegaMenu();
   return {
     desktop: (
-      <DesktopMegaMenu showSolidHeader={showSolidHeader} pathname={pathname} />
+      <DesktopMegaMenu
+        showSolidHeader={showSolidHeader}
+        pathname={pathname}
+        activities={fallback.activities}
+        solutions={fallback.solutions}
+        defaultSolutionId={fallback.defaultSolutionId}
+      />
     ),
-    mobile: <MobileMegaMenu onMobileNavigate={onMobileNavigate} />,
+    mobile: (
+      <MobileMegaMenu
+        onMobileNavigate={onMobileNavigate}
+        activities={fallback.activities}
+        solutions={fallback.solutions}
+      />
+    ),
   };
 };
 
 /** Hook-style export for cleaner usage in header */
 export const useMegaMenu = (props: MegaMenuProps) => {
+  const [menuData, setMenuData] = React.useState<MegaMenuData>(() =>
+    getFallbackMegaMenu(),
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    fetchMegaMenuFromApi().then((data) => {
+      if (mounted) {
+        setMenuData(data);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const menu = React.useMemo(
     () => ({
       desktop: (
         <DesktopMegaMenu
           showSolidHeader={props.showSolidHeader}
           pathname={props.pathname}
+          activities={menuData.activities}
+          solutions={menuData.solutions}
+          defaultSolutionId={menuData.defaultSolutionId}
         />
       ),
-      mobile: <MobileMegaMenu onMobileNavigate={props.onMobileNavigate} />,
+      mobile: (
+        <MobileMegaMenu
+          onMobileNavigate={props.onMobileNavigate}
+          activities={menuData.activities}
+          solutions={menuData.solutions}
+        />
+      ),
     }),
-    [props.showSolidHeader, props.pathname, props.onMobileNavigate],
+    [props.showSolidHeader, props.pathname, props.onMobileNavigate, menuData],
   );
 
   return menu;
