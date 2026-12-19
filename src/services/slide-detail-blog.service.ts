@@ -29,13 +29,13 @@ export const fetchSlideDetailBlogBySlugFromApi = cache(
     try {
       // 1. Try direct /:slug endpoint (Standard Backend REST URL)
       let res = await fetch(`${API_BASE_URL}/slide-detail-blogs/${slug}`, {
-        next: { revalidate: 60 },
+        next: { revalidate: 5 },
       });
 
       // 2. Try /slug/:slug endpoint
       if (!res.ok && res.status === 404) {
         res = await fetch(`${API_BASE_URL}/slide-detail-blogs/slug/${slug}`, {
-          next: { revalidate: 60 },
+          next: { revalidate: 5 },
         });
       }
 

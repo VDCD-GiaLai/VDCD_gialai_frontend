@@ -5,7 +5,7 @@ import {
   MOCK_HERO_SLIDES,
 } from "@/services/hero.service";
 
-export const revalidate = 60;
+export const revalidate = 5;
 
 export default async function LandingPage() {
   const heroSlides = await fetchHeroSlidesFromApi().catch(() => null);

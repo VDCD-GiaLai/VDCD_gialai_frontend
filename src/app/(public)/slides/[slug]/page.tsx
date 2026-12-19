@@ -76,7 +76,7 @@ export async function generateMetadata({
   };
 }
 
-export const revalidate = 60;
+export const revalidate = 5;
 
 /* ────────────────────────────────────────────────────────
    Static Params
