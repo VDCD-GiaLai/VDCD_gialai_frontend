@@ -4,20 +4,19 @@ import {
   DEFAULT_ORGANIZATION_INFO,
 } from "@/services/hero.service";
 import { AboutPageContent } from "@/components/about/about-page-content";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Về chúng tôi | Trung Tâm Đổi Mới Sáng Tạo Gia Lai",
-  description:
-    "Tìm hiểu về sứ mệnh, tầm nhìn, năng lực công nghệ và hệ sinh thái Đổi mới Sáng tạo Gia Lai.",
-  openGraph: {
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
     title: "Về chúng tôi | Trung Tâm Đổi Mới Sáng Tạo Gia Lai",
     description:
       "Tìm hiểu về sứ mệnh, tầm nhìn, năng lực công nghệ và hệ sinh thái Đổi mới Sáng tạo Gia Lai.",
+    path: "/about-us",
     type: "website",
-  },
-};
+  });
+}
 
 export default async function AboutPage() {
   const orgInfo = await fetchOrganizationInfoFromApi().catch(

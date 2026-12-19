@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { POLICIES } from "@/data/policy-data";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -23,15 +24,19 @@ export async function generateMetadata({
   const doc = POLICIES[slug];
 
   if (!doc) {
-    return {
+    return buildPageMetadata({
       title: "Trang không tìm thấy – VDCD Gia Lai",
-    };
+      description: "Không tìm thấy trang chính sách.",
+      path: `/policies/${slug}`,
+    });
   }
 
-  return {
+  return buildPageMetadata({
     title: `${doc.title} – Trung Tâm Đổi Mới Sáng Tạo Gia Lai`,
     description: doc.subtitle,
-  };
+    path: `/policies/${slug}`,
+    type: "website",
+  });
 }
 
 export default async function PolicyDetailPage({ params }: PolicyPageProps) {

@@ -6,27 +6,10 @@ import {
 } from "@/services/article.service";
 import { MOCK_ARTICLES } from "@/data/news.data";
 import { ArticleDetailContent } from "@/components/news/detail/article-detail-content";
-import type { SlideDetailBlogBlock } from "@/types";
+import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-/** Extract the first image URL from content blocks (supports nested sections) */
-function findFirstImageInBlocks(
-  blocks?: SlideDetailBlogBlock[],
-): string | undefined {
-  if (!blocks) return undefined;
-  for (const block of blocks) {
-    if (block.type === "image" && block.url) return block.url;
-    if (block.type === "section" && block.children) {
-      const found = findFirstImageInBlocks(
-        block.children as SlideDetailBlogBlock[],
-      );
-      if (found) return found;
-    }
-  }
-  return undefined;
 }
 
 /* ────────────────────────────────────────────────────────
@@ -40,10 +23,11 @@ export async function generateMetadata({
   const article = await fetchArticleBySlugFromApi(slug);
 
   if (!article || !article.isPublished) {
-    return {
+    return buildPageMetadata({
       title: "Bài viết không tồn tại | VDCD Group",
       description: "Không tìm thấy nội dung bài viết.",
-    };
+      path: `/news/${slug}`,
+    });
   }
 
   const title = article.metaTitle || `${article.title} | VDCD Group`;
@@ -68,28 +52,17 @@ export async function generateMetadata({
         .filter(Boolean)
     : [];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
+    path: `/news/${slug}`,
+    type: "article",
+    imageUrl: ogImage,
+    updatedAt: article.updatedAt || article.publishedAt,
+    publishedTime: article.publishedAt || undefined,
+    imageAlt: article.title,
     keywords,
-    alternates: {
-      canonical: `/news/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/news/${slug}`,
-      type: "article",
-      publishedTime: article.publishedAt || undefined,
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-  };
+  });
 }
 
 export const revalidate = 60;
