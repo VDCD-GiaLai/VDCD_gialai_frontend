@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { fetchSlideDetailBlogsFromApi } from "@/services/slide-detail-blog.service";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 
-export const metadata: Metadata = {
-  title: "Dự án & Chuyên đề Slide | VDCD Group",
-  description:
-    "Danh sách các bài viết chi tiết, chuyên đề công nghệ và dự án trọng điểm tại VDCD Group.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: "Dự án & Chuyên đề Slide | VDCD Group",
+    description:
+      "Danh sách các bài viết chi tiết, chuyên đề công nghệ và dự án trọng điểm tại VDCD Group.",
+    path: "/slides",
+    type: "website",
+  });
+}
 
 export default async function SlidesIndexPage() {
   const allBlogs = await fetchSlideDetailBlogsFromApi({ isPublished: true });

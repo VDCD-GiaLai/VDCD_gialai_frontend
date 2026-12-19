@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { DownloadPdfButton } from "./download-button";
 import { PdfViewer } from "./pdf-viewer";
+import { buildPageMetadata } from "@/lib/seo-metadata";
 
 /* ── Config ────────────────────────────────────────────── */
 
@@ -13,11 +14,15 @@ const COMPANY_NAME = "VDCD Group";
 
 /* ── Metadata ──────────────────────────────────────────── */
 
-export const metadata: Metadata = {
-  title: `Hồ sơ năng lực | ${COMPANY_NAME}`,
-  description: `Xem hồ sơ năng lực của ${COMPANY_NAME} — Chuyển đổi số & Đổi mới sáng tạo tại Gia Lai.`,
-  robots: "noindex",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: `Hồ sơ năng lực | ${COMPANY_NAME}`,
+    description: `Xem hồ sơ năng lực của ${COMPANY_NAME} — Chuyển đổi số & Đổi mới sáng tạo tại Gia Lai.`,
+    path: "/company-profile",
+    type: "website",
+    robots: "noindex",
+  });
+}
 
 /* ── Page ──────────────────────────────────────────────── */
 

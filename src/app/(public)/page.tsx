@@ -1,11 +1,27 @@
+import type { Metadata } from "next";
 import { GsapHero } from "@/components/landing/gsap-hero/gsap-hero";
 import { ClientDeferredWrapper } from "@/components/landing/client-deferred-wrapper";
 import {
   fetchHeroSlidesFromApi,
   MOCK_HERO_SLIDES,
 } from "@/services/hero.service";
+import {
+  buildPageMetadata,
+  DEFAULT_SITE_TITLE,
+  DEFAULT_SITE_DESCRIPTION,
+} from "@/lib/seo-metadata";
 
 export const revalidate = 5;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    path: "/",
+    type: "website",
+    imageUrl: null,
+  });
+}
 
 export default async function LandingPage() {
   const heroSlides = await fetchHeroSlidesFromApi().catch(() => null);

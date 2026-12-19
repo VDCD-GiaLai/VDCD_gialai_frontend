@@ -3,20 +3,7 @@ import { notFound } from "next/navigation";
 import { PROJECTS_DATA, getProjectById } from "@/data/projects.data";
 import { fetchProjectBySlugFromApi } from "@/services/project.service";
 import { ProjectDetailContent } from "@/components/projects/detail/project-detail-content";
-import type { ContentBlock } from "@/types";
-
-/** Extract the first image URL from content blocks (supports nested sections) */
-function findFirstImageInBlocks(blocks?: ContentBlock[]): string | undefined {
-  if (!blocks) return undefined;
-  for (const block of blocks) {
-    if (block.type === "image" && block.url) return block.url;
-    if (block.type === "section" && block.children) {
-      const found = findFirstImageInBlocks(block.children as ContentBlock[]);
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
+import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
 
 /* ────────────────────────────────────────────────────────
    Dynamic metadata
@@ -32,7 +19,11 @@ export async function generateMetadata({
     (await fetchProjectBySlugFromApi(slug)) || getProjectById(slug);
 
   if (!project) {
-    return { title: "Dự án không tồn tại | VDCD Group" };
+    return buildPageMetadata({
+      title: "Dự án không tồn tại | VDCD Group",
+      description: "Không tìm thấy thông tin dự án.",
+      path: `/projects/${slug}`,
+    });
   }
 
   const title = project.metaTitle || `${project.title} | Dự án VDCD Group`;
@@ -49,9 +40,16 @@ export async function generateMetadata({
     project.thumbnail ||
     findFirstImageInBlocks(contentBlocks);
 
-  return {
+  const updatedAt = (project as { updatedAt?: string }).updatedAt;
+
+  return buildPageMetadata({
     title,
     description,
+    path: `/projects/${slug}`,
+    type: "article",
+    imageUrl: ogImage,
+    updatedAt,
+    imageAlt: project.title,
     keywords: [
       project.title,
       project.category,
@@ -59,24 +57,8 @@ export async function generateMetadata({
       "VDCD",
       "Giám sát công trình",
       "Chuyển đổi số",
-    ],
-    alternates: {
-      canonical: `/projects/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/projects/${slug}`,
-      type: "article",
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-  };
+    ].filter((k): k is string => Boolean(k)),
+  });
 }
 
 export const revalidate = 60;

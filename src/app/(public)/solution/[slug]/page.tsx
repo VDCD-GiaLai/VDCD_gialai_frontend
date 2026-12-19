@@ -6,20 +6,7 @@ import {
 } from "@/services/solution.service";
 import { ALL_MOCK_SOLUTIONS } from "@/data/solutions.data";
 import { SolutionDetailContent } from "@/components/solution/detail/solution-detail-content";
-import type { ContentBlock } from "@/types";
-
-/** Extract the first image URL from content blocks (supports nested sections) */
-function findFirstImageInBlocks(blocks?: ContentBlock[]): string | undefined {
-  if (!blocks) return undefined;
-  for (const block of blocks) {
-    if (block.type === "image" && block.url) return block.url;
-    if (block.type === "section" && block.children) {
-      const found = findFirstImageInBlocks(block.children as ContentBlock[]);
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
+import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
 
 /* ────────────────────────────────────────────────────────
    Dynamic Metadata
@@ -34,10 +21,11 @@ export async function generateMetadata({
   const solution = await fetchSolutionBySlugFromApi(slug);
 
   if (!solution || solution.isPublished === false) {
-    return {
+    return buildPageMetadata({
       title: "Giải pháp không tồn tại | VDCD Group",
       description: "Không tìm thấy nội dung giải pháp công nghệ số.",
-    };
+      path: `/solution/${slug}`,
+    });
   }
 
   const title = solution.metaTitle || `${solution.title} | VDCD Gia Lai`;
@@ -50,26 +38,15 @@ export async function generateMetadata({
     typeof solution.content === "object" ? solution.content?.blocks : undefined;
   const ogImage = solution.thumbnail || findFirstImageInBlocks(contentBlocks);
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    alternates: {
-      canonical: `/solution/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/solution/${slug}`,
-      type: "article",
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-  };
+    path: `/solution/${slug}`,
+    type: "article",
+    imageUrl: ogImage,
+    updatedAt: (solution as { updatedAt?: string }).updatedAt,
+    imageAlt: solution.title,
+  });
 }
 
 export const revalidate = 60;

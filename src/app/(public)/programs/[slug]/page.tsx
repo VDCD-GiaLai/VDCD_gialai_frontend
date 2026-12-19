@@ -6,24 +6,7 @@ import {
 } from "@/services/program.service";
 import { MOCK_PROGRAMS } from "@/data/programs.data";
 import { ProgramDetailContent } from "@/components/programs/detail/program-detail-content";
-import type { SlideDetailBlogBlock } from "@/types";
-
-/** Extract the first image URL from content blocks (supports nested sections) */
-function findFirstImageInBlocks(
-  blocks?: SlideDetailBlogBlock[],
-): string | undefined {
-  if (!blocks) return undefined;
-  for (const block of blocks) {
-    if (block.type === "image" && block.url) return block.url;
-    if (block.type === "section" && block.children) {
-      const found = findFirstImageInBlocks(
-        block.children as SlideDetailBlogBlock[],
-      );
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
+import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
 
 /* ────────────────────────────────────────────────────────
    Dynamic Metadata
@@ -38,10 +21,11 @@ export async function generateMetadata({
   const program = await fetchProgramBySlugFromApi(slug);
 
   if (!program || program.isPublished === false) {
-    return {
+    return buildPageMetadata({
       title: "Chương trình không tồn tại | VDCD Group",
       description: "Không tìm thấy nội dung chương trình đổi mới sáng tạo.",
-    };
+      path: `/programs/${slug}`,
+    });
   }
 
   const title = program.metaTitle || `${program.title} | VDCD Gia Lai`;
@@ -54,26 +38,15 @@ export async function generateMetadata({
     typeof program.content === "object" ? program.content?.blocks : undefined;
   const ogImage = program.thumbnail || findFirstImageInBlocks(contentBlocks);
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    alternates: {
-      canonical: `/programs/${slug}`,
-    },
-    openGraph: {
-      title,
-      description,
-      url: `/programs/${slug}`,
-      type: "article",
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-  };
+    path: `/programs/${slug}`,
+    type: "article",
+    imageUrl: ogImage,
+    updatedAt: (program as { updatedAt?: string }).updatedAt,
+    imageAlt: program.title,
+  });
 }
 
 export const revalidate = 60;
