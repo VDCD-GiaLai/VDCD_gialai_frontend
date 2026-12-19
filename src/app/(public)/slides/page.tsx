@@ -5,12 +5,19 @@ import { fetchSlideDetailBlogsFromApi } from "@/services/slide-detail-blog.servi
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const blogs = await fetchSlideDetailBlogsFromApi({ isPublished: true }).catch(
+    () => [],
+  );
+  const firstBlog = blogs.find((b) => b.isPublished && b.heroImageUrl);
+
   return buildPageMetadata({
     title: "Dự án & Chuyên đề Slide | VDCD Group",
     description:
       "Danh sách các bài viết chi tiết, chuyên đề công nghệ và dự án trọng điểm tại VDCD Group.",
     path: "/slides",
     type: "website",
+    imageUrl: firstBlog?.heroImageUrl,
+    updatedAt: firstBlog?.updatedAt || firstBlog?.publishedAt,
   });
 }
 

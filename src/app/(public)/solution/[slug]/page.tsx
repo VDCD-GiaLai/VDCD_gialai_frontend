@@ -25,6 +25,7 @@ export async function generateMetadata({
       title: "Giải pháp không tồn tại | VDCD Group",
       description: "Không tìm thấy nội dung giải pháp công nghệ số.",
       path: `/solution/${slug}`,
+      pageBannerKey: "solutions",
     });
   }
 
@@ -44,6 +45,7 @@ export async function generateMetadata({
     path: `/solution/${slug}`,
     type: "article",
     imageUrl: ogImage,
+    pageBannerKey: "solutions",
     updatedAt: (solution as { updatedAt?: string }).updatedAt,
     imageAlt: solution.title,
   });

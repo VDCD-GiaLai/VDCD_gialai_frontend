@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Khám phá các chương trình chiến lược của VDCD Group — chuyển đổi số nông nghiệp, đô thị thông minh, đào tạo kỹ năng số và năng lượng tái tạo cho Tây Nguyên.",
     path: "/programs",
     type: "website",
+    pageBannerKey: "programs",
     keywords: [
       "Chương trình VDCD",
       "Đổi mới sáng tạo",

@@ -29,6 +29,7 @@ export async function generateMetadata({
       description,
       path: `/careers?job=${encodeURIComponent(targetJob.slug || targetJob.id)}`,
       type: "article",
+      pageBannerKey: "careers",
       imageAlt: targetJob.title,
     });
   }
@@ -39,6 +40,7 @@ export async function generateMetadata({
       "Khám phá các cơ hội nghề nghiệp tại VDCD Gia Lai. Gia nhập đội ngũ tiên phong chuyển đổi số, xây dựng hệ sinh thái công nghệ tại Tây Nguyên.",
     path: "/careers",
     type: "website",
+    pageBannerKey: "careers",
     imageAlt: "Tuyển dụng VDCD Gia Lai",
     keywords: [
       "Tuyển dụng VDCD",

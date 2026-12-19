@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Cập nhật tin tức, sự kiện và câu chuyện đổi mới sáng tạo từ VDCD Group — nơi công nghệ gặp gỡ phát triển bền vững.",
     path: "/news",
     type: "website",
+    pageBannerKey: "news",
     keywords: [
       "Tin tức VDCD",
       "VDCD Gia Lai",

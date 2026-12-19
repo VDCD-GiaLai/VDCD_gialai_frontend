@@ -23,6 +23,7 @@ export async function generateMetadata({
       title: "Dự án không tồn tại | VDCD Group",
       description: "Không tìm thấy thông tin dự án.",
       path: `/projects/${slug}`,
+      pageBannerKey: "projects",
     });
   }
 
@@ -48,6 +49,7 @@ export async function generateMetadata({
     path: `/projects/${slug}`,
     type: "article",
     imageUrl: ogImage,
+    pageBannerKey: "projects",
     updatedAt,
     imageAlt: project.title,
     keywords: [

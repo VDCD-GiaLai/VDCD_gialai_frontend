@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { API_BASE_URL, USE_MOCK_DATA } from "@/config/env";
 import { MOCK_HERO_SLIDES } from "@/data/hero.data";
+import { MOCK_PAGE_BANNERS } from "@/data/banners.data";
+import type { PageKey } from "@/types/banner";
 
 export const SITE_URL = "https://www.doimoisangtaogialai.vn";
 export const SITE_NAME = "Trung Tâm Đổi Mới Sáng Tạo Gia Lai";
@@ -26,7 +28,32 @@ interface RawActiveSlide {
   createdAt?: string;
 }
 
-export interface HomeShareBanner {
+interface RawPageBannerSlideItem {
+  _type?: string;
+  id?: string;
+  title?: string;
+  label?: string;
+  imageUrl?: string;
+  image?: string;
+  href?: string;
+  imageFileId?: string;
+}
+
+interface RawPageBannerResponse {
+  id?: string;
+  pageKey?: string;
+  title?: string;
+  tag?: string;
+  imageUrl?: string;
+  imageFileId?: string | null;
+  isActive?: boolean;
+  updatedAt?: string;
+  createdAt?: string;
+  slides?: RawPageBannerSlideItem[];
+  ctaButtons?: RawPageBannerSlideItem[];
+}
+
+export interface ShareBannerAsset {
   imageUrl: string;
   version?: string | number;
   alt: string;
@@ -67,6 +94,14 @@ function isSvgUrl(url: string): boolean {
   return /\.svg$/i.test(cleanPath);
 }
 
+function isUsableBannerImage(url?: string | null): url is string {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed || isSvgUrl(trimmed)) return false;
+  if (trimmed.includes("picsum.photos")) return false;
+  return true;
+}
+
 function shortHash(input: string): string {
   let h = 2166136261;
   for (let i = 0; i < input.length; i++) {
@@ -101,14 +136,12 @@ function toVersionParam(
     return shortHash(trimmed);
   }
 
-  // Extract ?updatedAt=... from ImageKit URL if present
   const updatedAtMatch = rawUrl.match(/[?&]updatedAt=(\d+)/i);
   if (updatedAtMatch) {
     const num = Number(updatedAtMatch[1]);
     return String(num > 1e12 ? Math.floor(num / 1000) : num);
   }
 
-  // Extract upload epoch prefix e.g. /1789226335507-140545262e0e.jpg
   const fileTsMatch = rawUrl.match(/\/(\d{10,13})-[a-f0-9]+\.[a-z0-9]+/i);
   if (fileTsMatch) {
     const num = Number(fileTsMatch[1]);
@@ -147,17 +180,11 @@ export function formatShareImageUrl(
 
   const version = toVersionParam(cleaned, versionInput);
 
-  // Guard against legacy seed ImageKit URLs that 404 upstream but have local mirrors
-  if (
-    cleaned.includes("1788429211721-48490265ae67") ||
-    cleaned.includes("quynhon_herobanner")
-  ) {
+  // Guard against the 2 legacy seed ImageKit IDs that 404 upstream
+  if (cleaned.includes("1788429211721-48490265ae67")) {
     return `${SITE_URL}${LOCAL_DEFAULT_BANNER_PATH}?v=${version}`;
   }
-  if (
-    cleaned.includes("1788429330513-c7068cbd16ee") ||
-    cleaned.includes("data_center")
-  ) {
+  if (cleaned.includes("1788429330513-c7068cbd16ee")) {
     return `${SITE_URL}/images/slides/data-center-1200.webp?v=${version}`;
   }
 
@@ -187,12 +214,11 @@ export function formatShareImageUrl(
 }
 
 /**
- * Step 1: Fetch "Banner số 1" (first active homepage slide sorted by order ASC, id ASC).
- * Cached at the Next.js Data Cache layer + per-request React cache().
+ * Fetch "Banner số 1" of Homepage (`/slides`: active = true, order ASC, id ASC).
  */
 export const getHomeShareBanner = cache(
-  async function getHomeShareBanner(): Promise<HomeShareBanner> {
-    const fallbackBanner: HomeShareBanner = {
+  async function getHomeShareBanner(): Promise<ShareBannerAsset> {
+    const fallbackBanner: ShareBannerAsset = {
       imageUrl: `${SITE_URL}${LOCAL_DEFAULT_BANNER_PATH}`,
       version: "1",
       alt: SITE_NAME,
@@ -226,8 +252,7 @@ export const getHomeShareBanner = cache(
           (s) =>
             s &&
             s.isActive !== false &&
-            Boolean((s.imageUrl || s.image || "").trim()) &&
-            !isSvgUrl(s.imageUrl || s.image || ""),
+            isUsableBannerImage(s.imageUrl || s.image),
         )
         .sort((a, b) => {
           const orderDiff = Number(a.order ?? 0) - Number(b.order ?? 0);
@@ -253,18 +278,170 @@ export const getHomeShareBanner = cache(
   },
 );
 
+async function fetchRawPageBannerByKey(
+  key: string,
+): Promise<RawPageBannerResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/page-banners/${key}`, {
+      next: {
+        revalidate: 15,
+        tags: ["page-share-banner", `page-banner-${key}`],
+      },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    const data = (body?.data ?? body) as RawPageBannerResponse | null;
+    if (!data || data.isActive === false) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchFirstProjectHeroBanner(): Promise<ShareBannerAsset | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/projects?limit=1`, {
+      next: { revalidate: 30 },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    const payload = body?.data ?? body;
+    const items = Array.isArray(payload)
+      ? payload
+      : (payload?.items ?? payload?.data ?? []);
+    const first = items?.[0] as
+      | {
+          title?: string;
+          thumbnail?: string;
+          updatedAt?: string;
+          createdAt?: string;
+        }
+      | undefined;
+    if (first && isUsableBannerImage(first.thumbnail)) {
+      return {
+        imageUrl: first.thumbnail.trim(),
+        version: first.updatedAt || first.createdAt,
+        alt: first.title?.trim() || "Dự án tiêu biểu VDCD Gia Lai",
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Step 2: Resolve final OG share image URL for any page.
- * - Homepage or missing/SVG thumbnail -> falls back to Banner số 1.
- * - Valid entity thumbnail -> uses entity thumbnail formatted as absolute 1200x630 URL + ?v=...
+ * Fetch the specific Hero Banner of a sub-page (`careers`, `about`, `contact`, `news`, `projects`, `programs`, `solutions`)
+ * so sharing any sub-page uses that exact page's own banner image.
+ */
+export const getPageShareBanner = cache(async function getPageShareBanner(
+  pageKey: PageKey,
+): Promise<ShareBannerAsset | null> {
+  if (!USE_MOCK_DATA) {
+    let apiBanner = await fetchRawPageBannerByKey(pageKey);
+    if (!apiBanner && pageKey === "news") {
+      apiBanner = await fetchRawPageBannerByKey("articles");
+    }
+
+    if (apiBanner) {
+      const slideFromSlides = Array.isArray(apiBanner.slides)
+        ? apiBanner.slides.find((s) =>
+            isUsableBannerImage(s?.imageUrl || s?.image),
+          )
+        : undefined;
+
+      const slideFromCtas = Array.isArray(apiBanner.ctaButtons)
+        ? apiBanner.ctaButtons.find(
+            (item) =>
+              item?._type === "slide" &&
+              isUsableBannerImage(item.imageUrl || item.href),
+          )
+        : undefined;
+
+      const chosenSlide = slideFromSlides || slideFromCtas;
+      const chosenUrl =
+        (chosenSlide &&
+          (chosenSlide.imageUrl || chosenSlide.image || chosenSlide.href)) ||
+        apiBanner.imageUrl;
+
+      if (isUsableBannerImage(chosenUrl)) {
+        const rawTitle =
+          chosenSlide?.title ||
+          chosenSlide?.label ||
+          apiBanner.title ||
+          apiBanner.tag ||
+          SITE_NAME;
+        const cleanAlt =
+          rawTitle.replace(/\n+/g, " ").trim() === "."
+            ? apiBanner.tag || SITE_NAME
+            : rawTitle.replace(/\n+/g, " ").trim();
+
+        return {
+          imageUrl: chosenUrl.trim(),
+          version:
+            apiBanner.updatedAt ||
+            chosenSlide?.imageFileId ||
+            apiBanner.imageFileId ||
+            apiBanner.id,
+          alt: cleanAlt || SITE_NAME,
+        };
+      }
+    }
+
+    // On /projects, ProjectsHeroBanner displays Project #1 when no page-banners/projects record is active
+    if (pageKey === "projects") {
+      const firstProjectHero = await fetchFirstProjectHeroBanner();
+      if (firstProjectHero) return firstProjectHero;
+    }
+  }
+
+  const mockBanner = MOCK_PAGE_BANNERS[pageKey];
+  if (mockBanner && isUsableBannerImage(mockBanner.image)) {
+    return {
+      imageUrl: mockBanner.image.trim(),
+      version: pageKey,
+      alt:
+        mockBanner.title?.replace(/\n+/g, " ").trim() ||
+        mockBanner.tag ||
+        SITE_NAME,
+    };
+  }
+
+  return null;
+});
+
+/**
+ * Resolve final OG share image URL in strict 3-tier priority:
+ * 1. Explicit thumbnail/hero image of the current article/item (if present & non-SVG)
+ * 2. The sub-page's own Hero Banner (`pageBannerKey`, e.g. `careers`, `about`, `contact`, `news`, `projects`, `programs`, `solutions`)
+ * 3. Homepage Banner #1 (`getHomeShareBanner()`) as universal safe fallback
  */
 export async function resolveShareImage(
   thumbnailUrl?: string | null,
   versionInput?: string | number | Date | null,
+  pageBannerKey?: PageKey | null,
 ): Promise<{ url: string; alt?: string }> {
   const formattedThumb = formatShareImageUrl(thumbnailUrl, versionInput);
   if (formattedThumb) {
     return { url: formattedThumb };
+  }
+
+  if (pageBannerKey) {
+    const pageBanner = await getPageShareBanner(pageBannerKey);
+    if (pageBanner) {
+      const formattedPageBanner = formatShareImageUrl(
+        pageBanner.imageUrl,
+        pageBanner.version,
+      );
+      if (formattedPageBanner) {
+        return {
+          url: formattedPageBanner,
+          alt: pageBanner.alt,
+        };
+      }
+    }
   }
 
   const homeBanner = await getHomeShareBanner();
@@ -284,6 +461,7 @@ export interface BuildPageMetadataOptions {
   path?: string;
   type?: "website" | "article";
   imageUrl?: string | null;
+  pageBannerKey?: PageKey | null;
   updatedAt?: string | number | Date | null;
   publishedTime?: string | null;
   imageAlt?: string;
@@ -292,7 +470,7 @@ export interface BuildPageMetadataOptions {
 }
 
 /**
- * Step 3: Build complete SSR Metadata (<head> OpenGraph + Twitter Card + Canonical)
+ * Build complete SSR Metadata (<head> OpenGraph + Twitter Card + Canonical)
  * compatible with Zalo, Facebook, and Telegram crawlers.
  */
 export async function buildPageMetadata({
@@ -301,6 +479,7 @@ export async function buildPageMetadata({
   path = "/",
   type = "website",
   imageUrl,
+  pageBannerKey,
   updatedAt,
   publishedTime,
   imageAlt,
@@ -308,7 +487,11 @@ export async function buildPageMetadata({
   robots,
 }: BuildPageMetadataOptions): Promise<Metadata> {
   const canonicalUrl = toAbsoluteSiteUrl(path);
-  const resolvedImage = await resolveShareImage(imageUrl, updatedAt);
+  const resolvedImage = await resolveShareImage(
+    imageUrl,
+    updatedAt,
+    pageBannerKey,
+  );
   const finalAlt = imageAlt || resolvedImage.alt || title;
 
   return {
