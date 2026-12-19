@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: `Xem hồ sơ năng lực của ${COMPANY_NAME} — Chuyển đổi số & Đổi mới sáng tạo tại Gia Lai.`,
     path: "/company-profile",
     type: "website",
+    pageBannerKey: "about",
     robots: "noindex",
   });
 }

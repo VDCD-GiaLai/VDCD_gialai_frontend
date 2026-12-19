@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Khám phá những dự án trọng điểm VDCD đã triển khai trên toàn quốc — từ sân bay quốc tế, khu kinh tế chiến lược đến bảo tồn di sản văn hóa.",
     path: "/projects",
     type: "website",
+    pageBannerKey: "projects",
     keywords: [
       "Dự án VDCD",
       "AutoTimelapse",

@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Tìm hiểu về sứ mệnh, tầm nhìn, năng lực công nghệ và hệ sinh thái Đổi mới Sáng tạo Gia Lai.",
     path: "/about-us",
     type: "website",
+    pageBannerKey: "about",
   });
 }
 

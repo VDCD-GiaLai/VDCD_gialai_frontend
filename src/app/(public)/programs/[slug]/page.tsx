@@ -25,6 +25,7 @@ export async function generateMetadata({
       title: "Chương trình không tồn tại | VDCD Group",
       description: "Không tìm thấy nội dung chương trình đổi mới sáng tạo.",
       path: `/programs/${slug}`,
+      pageBannerKey: "programs",
     });
   }
 
@@ -44,6 +45,7 @@ export async function generateMetadata({
     path: `/programs/${slug}`,
     type: "article",
     imageUrl: ogImage,
+    pageBannerKey: "programs",
     updatedAt: (program as { updatedAt?: string }).updatedAt,
     imageAlt: program.title,
   });

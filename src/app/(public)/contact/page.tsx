@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Liên hệ với VDCD Gia Lai để được tư vấn giải pháp chuyển đổi số, hợp tác dự án và đổi mới sáng tạo tại Tây Nguyên. Hotline, email và biểu mẫu liên hệ trực tuyến.",
     path: "/contact",
     type: "website",
+    pageBannerKey: "contact",
     keywords: [
       "Liên hệ VDCD",
       "VDCD Gia Lai",
