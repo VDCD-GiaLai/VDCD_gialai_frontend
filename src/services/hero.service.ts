@@ -26,35 +26,26 @@ export type {
 };
 export { MOCK_HERO_SLIDES, DEFAULT_ORGANIZATION_INFO };
 
-let cachedHeroSlides: HeroSlideItem[] | null = null;
-let heroSlidesPromise: Promise<HeroSlideItem[]> | null = null;
-
 export function getCachedHeroSlides(): HeroSlideItem[] | null {
-  return cachedHeroSlides;
+  return null;
 }
 
 export const fetchHeroSlidesFromApi = cache(
   async function fetchHeroSlidesFromApi(): Promise<HeroSlideItem[]> {
-    if (cachedHeroSlides) {
-      return cachedHeroSlides;
-    }
-    if (heroSlidesPromise) {
-      return heroSlidesPromise;
-    }
-
-    heroSlidesPromise = fetchWithFallback<HeroSlideItem[]>({
+    return fetchWithFallback<HeroSlideItem[]>({
       key: "hero_slides",
+      ttlMs: 5000,
       useMock: USE_MOCK_DATA,
       fallback: MOCK_HERO_SLIDES,
       fetcher: async () => {
         const res = await fetch(`${API_BASE_URL}/slides`, {
-          next: { revalidate: 60 },
-          signal: AbortSignal.timeout(2000),
+          next: { revalidate: 5 },
+          signal: AbortSignal.timeout(4000),
         });
         if (!res.ok) throw new Error(`HTTP error ${res.status}`);
         const body = await res.json();
         const items = body.data || body;
-        if (Array.isArray(items) && items.length > 0) {
+        if (Array.isArray(items)) {
           const mapped = items.map((slide, idx) => ({
             id: slide.id || String(idx + 1),
             title: slide.title,
@@ -66,21 +57,15 @@ export const fetchHeroSlidesFromApi = cache(
             statValue: slide.statValue || "100%",
             statLabel: slide.statLabel || "Tiến độ",
             ctaText: slide.ctaText || "Tìm hiểu thêm",
-            ctaUrl: slide.ctaUrl || "/#",
+            ctaUrl: slide.ctaUrl || "",
             order: slide.order ?? idx,
           }));
           mapped.sort((a, b) => Number(a.order) - Number(b.order));
           return mapped;
         }
-        throw new Error("No slides in response");
+        throw new Error("Invalid slides response");
       },
-    }).then((res) => {
-      cachedHeroSlides = res;
-      heroSlidesPromise = null;
-      return res;
     });
-
-    return heroSlidesPromise;
   },
 );
 

@@ -29,19 +29,19 @@ export function GsapHero({
   const splitTitle = (raw: string): [string, string] => {
     if (raw.includes("\n")) {
       const [line1, ...rest] = raw.split("\n");
-      return [line1, rest.join(" ")];
+      return [line1.trim(), rest.join(" ").trim()];
     }
     const clean = raw.trim();
     if (clean.toLowerCase().startsWith("số hóa dữ liệu")) {
       const rest = clean.slice(6).trim();
-      return ["SỐ HÓA", rest || "DỰ ÁN VDCD"];
+      return ["SỐ HÓA", rest || ""];
     }
     const parts = clean.split(" ");
+    if (parts.length <= 1) {
+      return [clean, ""];
+    }
     const mid = Math.ceil(parts.length / 2);
-    return [
-      parts.slice(0, mid).join(" "),
-      parts.slice(mid).join(" ") || "Dự án VDCD",
-    ];
+    return [parts.slice(0, mid).join(" "), parts.slice(mid).join(" ")];
   };
 
   const mapSlide = (s: {
@@ -65,7 +65,7 @@ export function GsapHero({
       image: s.image || s.imageUrl || "",
       place: s.subtitle || s.location || "",
       ctaText: s.ctaText || "Tìm hiểu thêm",
-      ctaUrl: s.ctaUrl || "/#",
+      ctaUrl: s.ctaUrl || "",
     };
   };
 
@@ -242,9 +242,19 @@ export function GsapHero({
             <div className="desc text-zinc-300 max-w-lg mt-4 text-sm md:text-base leading-relaxed">
               {slides[0]?.desc}
             </div>
-            <div className="cta flex gap-4 mt-6">
+            <div
+              className="cta flex gap-4 mt-6"
+              style={{
+                display:
+                  slides[0]?.ctaUrl &&
+                  slides[0]?.ctaUrl !== "/#" &&
+                  slides[0]?.ctaUrl !== "#"
+                    ? undefined
+                    : "none",
+              }}
+            >
               <a
-                href={slides[0]?.ctaUrl || "/#"}
+                href={slides[0]?.ctaUrl || "#"}
                 aria-label={slides[0]?.ctaText || "Tìm hiểu thêm"}
                 className="discover pointer-events-auto"
               >
