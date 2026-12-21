@@ -40,10 +40,17 @@ export async function fetchMegaMenuFromApi(): Promise<MegaMenuData> {
     const activities: MegaMenuProgram[] = Array.isArray(payload.activities)
       ? payload.activities
           .filter((a: { isActive?: boolean }) => a.isActive !== false)
-          .map((a: { label: string; href: string }) => ({
-            label: a.label,
-            href: a.href || "/programs",
-          }))
+          .map(
+            (a: {
+              label: string;
+              href: string;
+              programId?: string | null;
+            }) => ({
+              label: a.label,
+              href: a.href || "/programs",
+              programId: a.programId ?? null,
+            }),
+          )
       : MEGA_MENU_PROGRAMS;
 
     const solutions: MegaMenuSolution[] = Array.isArray(payload.solutions)
@@ -54,6 +61,7 @@ export async function fetchMegaMenuFromApi(): Promise<MegaMenuData> {
               id: string;
               name: string;
               slug: string;
+              solutionId?: string | null;
               items?: Array<
                 string | (MegaMenuChildItem & { isActive?: boolean })
               >;
@@ -84,6 +92,7 @@ export async function fetchMegaMenuFromApi(): Promise<MegaMenuData> {
                 id: s.id,
                 name: s.name,
                 slug: s.slug,
+                solutionId: s.solutionId ?? null,
                 items,
                 cta: {
                   label: s.cta?.label || `Xem giải pháp ${s.name}`,

@@ -6,8 +6,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
-import { fetchFeaturedProgramsFromApi } from "@/services/program.service";
+import { fetchProgramsFromApi } from "@/services/program.service";
 import { fetchSolutionsFromApi } from "@/services/solution.service";
+import { fetchMegaMenuFromApi } from "@/services/mega-menu.service";
 
 /* ────────────────────────────────────────────────────────
    DATA
@@ -121,6 +122,12 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+/** Ảnh dự phòng khi ảnh từ API/CDN lỗi */
+const FALLBACK_IMAGE: Record<string, string> = {
+  programs: "/images/home/sol_startup.webp",
+  solutions: "/images/home/solutions_technology.webp",
+};
+
 /* ────────────────────────────────────────────────────────
    COMPONENT
    ──────────────────────────────────────────────────────── */
@@ -129,6 +136,7 @@ export function ProgramsSolutionsSection() {
   const [categories, setCategories] = useState<Category[]>(CATEGORIES);
   const [activeId, setActiveId] = useState<string>(CATEGORIES[0].id);
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
   const sectionRef = React.useRef<HTMLElement>(null);
 
   const containerRef = useScrollReveal({
@@ -147,65 +155,104 @@ export function ProgramsSolutionsSection() {
 
     const fetchAction = () => {
       Promise.all([
-        fetchFeaturedProgramsFromApi(4).catch(() => []),
-        fetchSolutionsFromApi(20).catch(() => []),
-      ]).then(([progs, sols]) => {
+        fetchProgramsFromApi({ page: 1, limit: 100 })
+          .then((r) => r.items)
+          .catch(() => []),
+        fetchSolutionsFromApi(100).catch(() => []),
+        fetchMegaMenuFromApi().catch(() => null),
+      ]).then(([progs, sols, menu]) => {
         if (cancelled) return;
         if ((progs && progs.length > 0) || (sols && sols.length > 0)) {
           setCategories((prev) => {
             const updated = [...prev];
             if (progs && progs.length > 0) {
-              updated[0] = {
-                id: "programs",
-                label: "Hoạt động",
-                items: progs.map((p) => ({
-                  title: p.title,
+              // Chỉ hiển thị chương trình chính của từng hoạt động (mega-menu)
+              const publishedProgs = progs.filter(
+                (p) => p.slug && p.isPublished !== false,
+              );
+              const seenProgs = new Set<string>();
+              const mainPrograms: SolutionCard[] = [];
+
+              for (const a of menu?.activities ?? []) {
+                const hrefSlug = a.href
+                  ?.replace(/\/+$/, "")
+                  .match(/^\/programs\/([^/?#]+)$/)?.[1];
+                const prog =
+                  publishedProgs.find((p) => p.id === a.programId) ??
+                  publishedProgs.find((p) => p.slug === hrefSlug);
+                if (!prog || seenProgs.has(prog.slug)) continue;
+                seenProgs.add(prog.slug);
+                const rec = prog as unknown as Record<string, string>;
+                const fallback = CATEGORIES[0].items.find(
+                  (c) => c.href === `/programs/${prog.slug}`,
+                );
+                mainPrograms.push({
+                  title: a.label,
                   image:
-                    p.thumbnail ||
-                    (p as unknown as Record<string, string>).imageUrl ||
-                    (p as unknown as Record<string, string>).coverImage ||
-                    CATEGORIES[0].items.find((c) => c.href?.includes(p.slug))
-                      ?.image ||
-                    "https://ik.imagekit.io/huy01040104/vdcd/images/IMG_9242.JPG",
-                  description: p.shortDescription || p.title,
-                  href: `/programs/${p.slug}`,
-                })),
-              };
+                    prog.thumbnail ||
+                    rec.imageUrl ||
+                    rec.coverImage ||
+                    fallback?.image ||
+                    FALLBACK_IMAGE.programs,
+                  description: prog.shortDescription || prog.title,
+                  href: `/programs/${prog.slug}`,
+                });
+              }
+
+              if (mainPrograms.length > 0) {
+                updated[0] = {
+                  id: "programs",
+                  label: "Hoạt động",
+                  items: mainPrograms,
+                };
+              }
             }
             if (sols && sols.length > 0) {
-              // Giữ nguyên thứ tự từ API (admin quản lý), lọc đã xuất bản, bỏ trùng slug
+              // Chỉ hiển thị bài chính (bài tổng quan) của từng nhóm giải pháp,
+              // theo thứ tự nhóm cấu hình ở admin (mega-menu).
+              const published = sols.filter(
+                (s) => s.slug && s.isPublished !== false,
+              );
+              const bySlug = (slug?: string) =>
+                slug ? published.find((s) => s.slug === slug) : undefined;
               const seen = new Set<string>();
-              const displaySols = sols.filter((s) => {
-                if (!s.slug || s.isPublished === false || seen.has(s.slug))
-                  return false;
-                seen.add(s.slug);
-                return true;
-              });
+              const mainItems: SolutionCard[] = [];
 
-              if (displaySols.length > 0) {
+              for (const g of menu?.solutions ?? []) {
+                const ctaSlug = g.cta.href
+                  ?.replace(/\/+$/, "")
+                  .match(/^\/solution\/([^/?#]+)$/)?.[1];
+                const article =
+                  published.find((s) => s.id === g.solutionId) ??
+                  bySlug(ctaSlug) ??
+                  bySlug(g.slug);
+                if (!article || seen.has(article.slug)) continue;
+                seen.add(article.slug);
+                const rec = article as unknown as Record<string, string>;
+                const fallback = CATEGORIES[1].items.find(
+                  (c) => c.href === `/solution/${article.slug}`,
+                );
+                mainItems.push({
+                  title: g.name,
+                  image:
+                    article.thumbnail ||
+                    rec.imageUrl ||
+                    rec.thumbnailUrl ||
+                    fallback?.image ||
+                    "/images/home/sol_ai.webp",
+                  description:
+                    article.shortDescription ||
+                    article.description ||
+                    article.title,
+                  href: article.websiteUrl || `/solution/${article.slug}`,
+                });
+              }
+
+              if (mainItems.length > 0) {
                 updated[1] = {
                   id: "solutions",
                   label: "Giải pháp công nghệ",
-                  items: displaySols.map((s) => {
-                    const rec = s as unknown as Record<string, string>;
-                    const fallback = CATEGORIES[1].items.find(
-                      (c) => c.href === `/solution/${s.slug}`,
-                    );
-                    return {
-                      // "UAV - Khảo sát địa hình..." -> "UAV"
-                      title: s.title.split(/\s+[-–—]\s+/)[0].trim(),
-                      image:
-                        s.thumbnail ||
-                        rec.imageUrl ||
-                        rec.thumbnailUrl ||
-                        rec.coverImage ||
-                        fallback?.image ||
-                        "/images/home/sol_ai.webp",
-                      description:
-                        s.shortDescription || s.description || s.title,
-                      href: s.websiteUrl || `/solution/${s.slug}`,
-                    };
-                  }),
+                  items: mainItems,
                 };
               }
             }
@@ -305,14 +352,21 @@ export function ProgramsSolutionsSection() {
                   onMouseEnter={() => setActiveCardIndex(idx)}
                   className={`group relative cursor-pointer overflow-hidden rounded-xl transition-all duration-500 ease-in-out flex flex-col justify-between min-w-0 p-6 md:p-8 text-white md:basis-0 ${
                     isOpen
-                      ? "md:flex-[3.5] md:min-w-[320px] shadow-lg"
-                      : "md:flex-1 md:min-w-[120px] hover:brightness-105"
+                      ? "md:flex-[3.5] md:min-w-[300px] shadow-lg"
+                      : "md:flex-1 md:min-w-[150px] md:p-4 hover:brightness-105"
                   }`}
                 >
                   {/* Background Image */}
                   <div className="absolute inset-0 bg-zinc-900">
                     <OptimizedImage
-                      src={item.image}
+                      src={
+                        failedImages.has(item.image)
+                          ? FALLBACK_IMAGE[activeId]
+                          : item.image
+                      }
+                      onError={() =>
+                        setFailedImages((prev) => new Set(prev).add(item.image))
+                      }
                       alt=""
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
@@ -336,7 +390,11 @@ export function ProgramsSolutionsSection() {
 
                   {/* Bottom: Text Content */}
                   <div className="space-y-3 relative z-10 mt-8 min-w-0">
-                    <h3 className="text-lg md:text-xl font-bold text-white tracking-tight font-heading leading-snug uppercase drop-shadow break-words line-clamp-3">
+                    <h3
+                      className={`font-bold text-white tracking-tight font-heading leading-snug uppercase drop-shadow break-words line-clamp-3 ${
+                        isOpen ? "text-lg md:text-xl" : "text-base md:text-sm"
+                      }`}
+                    >
                       {item.title}
                     </h3>
 

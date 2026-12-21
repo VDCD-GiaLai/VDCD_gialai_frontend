@@ -4,6 +4,8 @@
 export interface MegaMenuProgram {
   label: string;
   href: string;
+  /** Chương trình chính của hoạt động, cấu hình ở admin */
+  programId?: string | null;
 }
 
 /** A child navigation item under a solution in Column 3 */
@@ -17,6 +19,8 @@ export interface MegaMenuSolution {
   id: string;
   name: string;
   slug: string;
+  /** Bài tổng quan (bài chính) của nhóm, cấu hình ở admin */
+  solutionId?: string | null;
   items: MegaMenuChildItem[];
   cta: {
     label: string;
