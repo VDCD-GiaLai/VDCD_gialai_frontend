@@ -115,7 +115,10 @@ export function DeferredLandingContent({
           <ProgramsSolutionsSection />
           <FeaturedProjectsSection />
           <EcosystemCollaborationSection />
-          <EcosystemSection />
+          <EcosystemSection
+            capabilitiesDescription={activeOrgInfo?.ecosystemCapabilities}
+            members={activeOrgInfo?.ecosystemMembers}
+          />
           <LatestNewsSection />
           <PartnersSection />
           <LandingContactSection />

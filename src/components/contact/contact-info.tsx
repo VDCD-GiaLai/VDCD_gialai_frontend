@@ -142,6 +142,22 @@ export function ContactInfo({
     },
   ];
 
+  /* Kênh khác do admin thêm (YouTube, LinkedIn...): chỉ hiện khi là đường dẫn http(s) */
+  const KNOWN_KEYS = new Set([
+    "facebook",
+    "tiktok",
+    "zalo",
+    "messenger",
+    "email",
+    "hotline",
+  ]);
+  const EXTRA_SOCIAL_LINKS = Object.entries(orgInfo?.socialLinks || {})
+    .filter(
+      ([key, url]) =>
+        !KNOWN_KEYS.has(key.toLowerCase()) && /^https?:\/\//i.test(url || ""),
+    )
+    .map(([key, url]) => ({ name: key, url }));
+
   return (
     <section className="py-8 md:py-12" aria-labelledby="contact-info-heading">
       <div className="max-w-[1600px] mx-auto px-4 md:px-8">
@@ -229,6 +245,18 @@ export function ContactInfo({
               tabIndex={0}
             >
               {social.icon}
+            </a>
+          ))}
+          {EXTRA_SOCIAL_LINKS.map((social) => (
+            <a
+              key={social.name}
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center h-10 px-3 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold capitalize text-zinc-900 dark:text-white bg-zinc-100 dark:bg-zinc-800 hover:bg-black dark:hover:bg-white hover:text-white dark:hover:text-black transition-all duration-300"
+              aria-label={`Truy cập ${social.name} của VDCD`}
+            >
+              {social.name}
             </a>
           ))}
         </motion.div>

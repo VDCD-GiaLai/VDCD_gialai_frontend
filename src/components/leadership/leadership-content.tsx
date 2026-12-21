@@ -21,9 +21,10 @@ import {
   Users,
 } from "@phosphor-icons/react";
 import { CommonCtaSection } from "@/components/ui/common-cta-section";
+import type { OrganizationLeader } from "@/services/hero.service";
 
 /* ─── Profile Data from Google Docs ─── */
-const leaderProfile = {
+const DEFAULT_LEADER_PROFILE = {
   name: "Ông Cao Quân Vũ",
   title: "Giám đốc Trung tâm Đổi mới Sáng tạo Gia Lai",
   role: "Phó Chủ tịch HĐQT kiêm Tổng Giám đốc VDCD Group / Giám đốc Trung tâm Đổi mới Sáng tạo Gia Lai",
@@ -162,7 +163,21 @@ const fadeUp = {
   }),
 };
 
-export function LeadershipContent() {
+export function LeadershipContent({
+  leader,
+}: {
+  leader?: OrganizationLeader | null;
+} = {}) {
+  /* Tên, chức danh, ảnh, trích dẫn lấy từ admin (Tổ chức > Lãnh đạo); phần hồ sơ còn lại là nội dung cố định */
+  const leaderProfile = {
+    ...DEFAULT_LEADER_PROFILE,
+    name: leader?.name?.trim() || DEFAULT_LEADER_PROFILE.name,
+    role: leader?.role?.trim() || DEFAULT_LEADER_PROFILE.role,
+    avatarSrc: leader?.avatarUrl?.trim() || DEFAULT_LEADER_PROFILE.avatarSrc,
+    secondaryQuote:
+      leader?.quote?.trim() || DEFAULT_LEADER_PROFILE.secondaryQuote,
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950 text-secondary transition-colors duration-300">
       {/* ─── Hero / Header ─── */}

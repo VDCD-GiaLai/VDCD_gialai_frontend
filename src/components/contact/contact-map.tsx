@@ -13,10 +13,14 @@ const fadeInUp = {
   },
 };
 
-const GOOGLE_MAPS_EMBED_URL =
-  "https://maps.google.com/maps?q=62A%20Di%C3%AAn%20H%E1%BB%93ng%2C%20Ph%C6%B0%E1%BB%9Dng%20Quy%20Nh%C6%A1n%2C%20Gia%20Lai&t=&z=16&ie=UTF8&iwloc=&output=embed";
+const DEFAULT_ADDRESS = "62A Diên Hồng, Phường Quy Nhơn, Gia Lai";
 
-export function ContactMap() {
+function buildEmbedUrl(address: string) {
+  return `https://maps.google.com/maps?q=${encodeURIComponent(address)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+}
+
+export function ContactMap({ address }: { address?: string | null }) {
+  const mapAddress = address?.trim() || DEFAULT_ADDRESS;
   return (
     <section className="py-8 md:py-12" aria-labelledby="contact-map-heading">
       <div className="max-w-[1600px] mx-auto px-4 md:px-8">
@@ -48,14 +52,14 @@ export function ContactMap() {
           <div className="double-bezel-inner overflow-hidden">
             <div className="relative w-full aspect-[16/7] md:aspect-[16/5]">
               <iframe
-                src={GOOGLE_MAPS_EMBED_URL}
+                src={buildEmbedUrl(mapAddress)}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="Bản đồ văn phòng VDCD Gia Lai — 62A Diên Hồng, Phường Quy Nhơn, Gia Lai"
+                title={`Bản đồ văn phòng VDCD Gia Lai — ${mapAddress}`}
                 className="absolute inset-0 w-full h-full"
               />
             </div>

@@ -221,7 +221,8 @@ export const CORE_TECH_SOLUTIONS: SolutionItem[] = [
     title: "AutoTimelapse - Giám sát thông minh 24/7",
     slug: "autotimelapse",
     href: "/solution/autotimelapse",
-    imageUrl: "https://vdcd.vn/wp-content/uploads/2024/03/3123-768x512.jpg",
+    imageUrl:
+      "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/auto_timelapse_camera.png?tr=w-800,q-85,f-auto",
     iconUrl:
       "https://demo2wpopal.b-cdn.net/rebuilto/wp-content/uploads/2024/03/buildings.svg",
     description:
@@ -280,7 +281,8 @@ export const SPECIALIZED_SOLUTIONS: SolutionItem[] = [
     title: "Đô thị thông minh",
     slug: "do-thi-thong-minh",
     href: "/solution/do-thi-thong-minh",
-    imageUrl: "https://vdcd.vn/wp-content/uploads/2024/03/3123-768x512.jpg",
+    imageUrl:
+      "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/auto_timelapse_camera.png?tr=w-800,q-85,f-auto",
     iconUrl:
       "https://demo2wpopal.b-cdn.net/rebuilto/wp-content/uploads/2024/03/buildings.svg",
     description:

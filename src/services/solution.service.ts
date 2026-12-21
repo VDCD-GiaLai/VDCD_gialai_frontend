@@ -56,6 +56,26 @@ export function convertHtmlToBlocks(html: string): DocumentContent {
   };
 }
 
+/** true nếu content đã là DocumentContent (object hoặc chuỗi JSON) do editor admin lưu */
+function isDocumentContent(raw: unknown): boolean {
+  let value: unknown = raw;
+  if (typeof raw === "string") {
+    const t = raw.trim();
+    if (!t.startsWith("{")) return false;
+    try {
+      value = JSON.parse(t);
+    } catch {
+      return false;
+    }
+  }
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "version" in value &&
+    Array.isArray((value as DocumentContent).blocks)
+  );
+}
+
 /**
  * Chuyển đổi nội dung Solution bất kỳ sang DocumentContent chuẩn.
  * Tương thích 100% với:
@@ -301,8 +321,14 @@ export const fetchSolutionBySlugFromApi = cache(
         }
 
         let contentDoc = convertSolutionContentToDocument(data.content);
-        // Fallback sang cấu trúc phong phú nếu DB chỉ chứa chuỗi text 1 đoạn
-        if (contentDoc.blocks.length <= 1 && SOLUTION_DETAILS[slug]) {
+        // Chỉ fallback sang cấu trúc mock khi DB còn nội dung legacy (text/HTML thuần
+        // hoặc rỗng). Nội dung đã soạn bằng editor admin (DocumentContent) luôn được giữ nguyên.
+        const isStructuredContent = isDocumentContent(data.content);
+        if (
+          !isStructuredContent &&
+          contentDoc.blocks.length <= 1 &&
+          SOLUTION_DETAILS[slug]
+        ) {
           contentDoc = convertSolutionDetailsToDocument(SOLUTION_DETAILS[slug]);
         }
 

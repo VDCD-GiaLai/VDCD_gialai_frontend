@@ -168,7 +168,7 @@ export const ALL_MOCK_SOLUTIONS: SolutionItem[] = [
     description:
       "Cầu nối chuyển giao các công nghệ tiên tiến từ viện nghiên cứu, trường đại học đến các doanh nghiệp địa phương ứng dụng thực tiễn.",
     thumbnail:
-      "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/auto_timelapse_camera.png?tr=w-800,q-85,f-auto",
+      "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/doc_images/solution_image105.png?tr=w-800,q-85,f-auto",
     websiteUrl: "/solution/trung-tam-chuyen-giao-cong-nghe",
     isPublished: true,
   },
