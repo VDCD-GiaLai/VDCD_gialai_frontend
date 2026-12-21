@@ -114,19 +114,22 @@ export function EcosystemSection({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const displayItems: EcoItem[] =
-    members && members.length > 0 && members.some((m) => m.title?.trim())
-      ? members.map((m, idx) => ({
-          id: m.id || m.slug || String(idx + 1),
-          title: m.title,
-          description: m.description || "",
-          imageUrl:
-            m.imageUrl || SOLUTIONS[idx % SOLUTIONS.length]?.imageUrl || "",
-          href: m.websiteUrl || `/solution/${m.slug || m.id || ""}`,
-        }))
-      : ECOSYSTEM_ITEMS;
-
-  const items = ECOSYSTEM_ITEMS;
+  const items: EcoItem[] = React.useMemo(
+    () =>
+      members && members.length > 0 && members.some((m) => m.title?.trim())
+        ? members
+            .filter((m) => m.title?.trim())
+            .map((m, idx) => ({
+              id: m.id || m.slug || String(idx + 1),
+              title: m.title,
+              description: m.description || "",
+              imageUrl:
+                m.imageUrl || SOLUTIONS[idx % SOLUTIONS.length]?.imageUrl || "",
+              href: m.websiteUrl || `/solution/${m.slug || m.id || ""}`,
+            }))
+        : ECOSYSTEM_ITEMS,
+    [members],
+  );
 
   /* ── Scroll state tracking ── */
   const updateScrollState = useCallback(() => {

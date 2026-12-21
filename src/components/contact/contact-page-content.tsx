@@ -16,7 +16,7 @@ export function ContactPageContent({
     <div className="w-full min-h-screen bg-canvas-white dark:bg-zinc-950 transition-colors duration-300">
       <PageHeroBanner pageKey="contact" />
       <ContactForm orgInfo={orgInfo} />
-      <ContactMap />
+      <ContactMap address={orgInfo?.address} />
     </div>
   );
 }

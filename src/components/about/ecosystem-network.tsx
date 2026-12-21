@@ -1,7 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { OrganizationStatsGrid } from "@/components/ui/organization-stats-grid";
+import {
+  fetchProvincesFromApi,
+  type ProvinceItem,
+} from "@/services/province.service";
 import type {
   OrganizationStats,
   OrganizationStatItem,
@@ -13,6 +17,14 @@ interface EcosystemNetworkProps {
 }
 
 export function EcosystemNetwork({ stats, statsList }: EcosystemNetworkProps) {
+  const [provinces, setProvinces] = useState<ProvinceItem[]>([]);
+
+  useEffect(() => {
+    fetchProvincesFromApi()
+      .then((items) => setProvinces(items.filter((p) => p.hasProject)))
+      .catch(() => setProvinces([]));
+  }, []);
+
   return (
     <section className="space-y-8 select-none">
       {/* Section Header */}
@@ -31,6 +43,29 @@ export function EcosystemNetwork({ stats, statsList }: EcosystemNetworkProps) {
         statsList={statsList}
         showDescription={true}
       />
+
+      {provinces.length > 0 && (
+        <div className="space-y-4">
+          <p className="font-mono text-xs font-bold text-zinc-500 dark:text-zinc-400 tracking-widest uppercase">
+            Địa phương đã triển khai ({provinces.length})
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {provinces.map((p) => (
+              <li
+                key={p.id}
+                className="px-3 py-1.5 text-sm border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300"
+              >
+                {p.name}
+                {p.centerCount > 0 && (
+                  <span className="ml-2 font-mono text-xs text-accent-red">
+                    {p.centerCount} TT
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

@@ -20,6 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function LeadershipPage() {
-  return <LeadershipContent />;
+export default async function LeadershipPage() {
+  const orgInfo = await fetchOrganizationInfoFromApi().catch(() => null);
+  return <LeadershipContent leader={orgInfo?.leader} />;
 }

@@ -223,7 +223,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
         description:
           "Được thiết kế đặc thù để ghi nhận mọi biến đổi của hiện trường liên tục theo chu kỳ:",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/camera_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/dich_vu_auto_timelapse.png?tr=w-1000,q-85,f-auto",
         layout: "split-image",
         points: [
           "Độ phân giải siêu nét từ 8MP đến 61MP: Đảm bảo hình ảnh sắc nét, phóng to không vỡ hạt, quan sát chi tiết biển số xe và từng hạng mục thi công.",
@@ -235,7 +235,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
         description:
           "Hoàn hảo cho các dự án mới khởi công, vùng sâu vùng xa nơi chưa có lưới điện và internet:",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/he_thong_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/camera_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
         layout: "split-image",
         points: [
           "Không cần kéo dây nguồn hay cáp mạng: Tích hợp tấm pin Solar và ắc quy Lithium dung lượng lớn hoạt động bền bỉ nhiều ngày mưa.",
@@ -248,7 +248,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
         description:
           "Tua nhanh quá trình thi công qua nhiều tháng/năm chỉ trong một thước phim ấn tượng vài phút:",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/dich_vu_auto_timelapse.png?tr=w-1400,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/auto_timelapse_camera.png?tr=w-1400,q-85,f-auto",
         layout: "full-width-image",
         points: [
           "Tư liệu truyền thông đắt giá: Phục vụ báo cáo ban lãnh đạo, nhà đầu tư và quảng bá dự án trên mạng xã hội.",
@@ -885,7 +885,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
       {
         title: "2. Cảnh báo xâm nhập trái phép & Xử lý sự cố tức thời",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/he_thong_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/auto_timelapse_camera.png?tr=w-1000,q-85,f-auto",
         layout: "split-image",
         points: [
           "Video Timelapse tóm tắt diễn biến cả ngày chỉ trong vài phút.",
@@ -1792,7 +1792,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
         description:
           "Vận hành hoàn toàn tự động ngoài trời bất chấp điều kiện thời tiết khắc nghiệt:",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/camera_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/dich_vu_auto_timelapse.png?tr=w-1000,q-85,f-auto",
         layout: "split-image",
         points: [
           "Cảm biến hình ảnh cao cấp từ 8MP đến 61MP, zoom cận cảnh chi tiết từng góc công trường không vỡ hạt.",
@@ -1805,7 +1805,7 @@ export const SOLUTION_DETAILS: Record<string, SolutionDetail> = {
         description:
           "Giải pháp lý tưởng cho các dự án vùng sâu, vùng xa chưa có lưới điện và cáp mạng:",
         imageUrl:
-          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/he_thong_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
+          "https://ik.imagekit.io/po0s6zxoj/vdcd/solutions/hd_images/camera_timelapse_tu_dong.png?tr=w-1000,q-85,f-auto",
         layout: "split-image",
         points: [
           "Tích hợp tấm pin năng lượng mặt trời Solar và pin lưu trữ Lithium dung lượng cao, hoạt động bền bỉ suốt 7-10 ngày mưa liên tục.",
