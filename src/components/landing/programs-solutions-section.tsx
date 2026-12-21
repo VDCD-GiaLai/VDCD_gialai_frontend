@@ -173,85 +173,36 @@ export function ProgramsSolutionsSection() {
               };
             }
             if (sols && sols.length > 0) {
-              // Keep the exact 6 core solutions in canonical order
-              const coreSlugs = [
-                "uav",
-                "ai",
-                "autotimelapse",
-                "smartscale",
-                "vr360",
-                "data-center",
-              ];
-
-              let displaySols = coreSlugs
-                .map((cs) =>
-                  sols.find(
-                    (s) =>
-                      s.slug?.toLowerCase() === cs ||
-                      s.slug?.toLowerCase().includes(cs),
-                  ),
-                )
-                .filter(Boolean) as typeof sols;
-
-              // If not all 6 found via coreSlugs, supplement with any remaining solutions from API
-              if (displaySols.length < 6) {
-                const remaining = sols.filter(
-                  (s) => !displaySols.some((d) => d.slug === s.slug),
-                );
-                displaySols = [...displaySols, ...remaining].slice(0, 6);
-              }
+              // Giữ nguyên thứ tự từ API (admin quản lý), lọc đã xuất bản, bỏ trùng slug
+              const seen = new Set<string>();
+              const displaySols = sols.filter((s) => {
+                if (!s.slug || s.isPublished === false || seen.has(s.slug))
+                  return false;
+                seen.add(s.slug);
+                return true;
+              });
 
               if (displaySols.length > 0) {
                 updated[1] = {
                   id: "solutions",
                   label: "Giải pháp công nghệ",
                   items: displaySols.map((s) => {
-                    let shortTitle = s.title;
-                    const lower = s.slug?.toLowerCase() || "";
-                    if (lower.includes("uav")) shortTitle = "UAV";
-                    else if (lower.includes("ai")) shortTitle = "AI";
-                    else if (
-                      lower.includes("autotimelapse") ||
-                      lower.includes("timelapse")
-                    )
-                      shortTitle = "Autotimelapse";
-                    else if (
-                      lower.includes("smartscale") ||
-                      lower.includes("scale")
-                    )
-                      shortTitle = "SmartScale";
-                    else if (
-                      lower.includes("vr360") ||
-                      lower.includes("vr") ||
-                      lower.includes("scan")
-                    )
-                      shortTitle = "VR360";
-                    else if (
-                      lower.includes("data-center") ||
-                      lower.includes("datacenter")
-                    )
-                      shortTitle = "Data Center";
-
-                    const apiThumb =
-                      s.thumbnail ||
-                      (s as unknown as Record<string, string>).imageUrl ||
-                      (s as unknown as Record<string, string>).thumbnailUrl ||
-                      (s as unknown as Record<string, string>).coverImage;
-
+                    const rec = s as unknown as Record<string, string>;
+                    const fallback = CATEGORIES[1].items.find(
+                      (c) => c.href === `/solution/${s.slug}`,
+                    );
                     return {
-                      title: shortTitle,
+                      // "UAV - Khảo sát địa hình..." -> "UAV"
+                      title: s.title.split(/\s+[-–—]\s+/)[0].trim(),
                       image:
-                        apiThumb ||
-                        CATEGORIES[1].items.find(
-                          (c) =>
-                            c.href === `/solution/${s.slug}` ||
-                            c.title.toLowerCase() === shortTitle.toLowerCase(),
-                        )?.image ||
+                        s.thumbnail ||
+                        rec.imageUrl ||
+                        rec.thumbnailUrl ||
+                        rec.coverImage ||
+                        fallback?.image ||
                         "/images/home/sol_ai.webp",
                       description:
-                        s.shortDescription ||
-                        (s as unknown as Record<string, string>).description ||
-                        s.title,
+                        s.shortDescription || s.description || s.title,
                       href: s.websiteUrl || `/solution/${s.slug}`,
                     };
                   }),
@@ -343,7 +294,7 @@ export function ProgramsSolutionsSection() {
 
         {/* ── Horizontal Accordion Cards ── */}
         <div className="ps-reveal max-w-[1600px] mx-auto px-4 md:px-8">
-          <div className="flex flex-col md:flex-row gap-3 w-full min-h-[380px] md:min-h-[420px] items-stretch">
+          <div className="flex flex-col md:flex-row gap-3 w-full min-h-[380px] md:min-h-[420px] items-stretch md:overflow-x-auto md:pb-2">
             {active.items.map((item, idx) => {
               const isOpen = activeCardIndex === idx;
 
@@ -352,17 +303,17 @@ export function ProgramsSolutionsSection() {
                   key={`${activeId}-${idx}`}
                   onClick={() => setActiveCardIndex(idx)}
                   onMouseEnter={() => setActiveCardIndex(idx)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-xl transition-all duration-500 ease-in-out flex flex-col justify-between p-6 md:p-8 text-white ${
+                  className={`group relative cursor-pointer overflow-hidden rounded-xl transition-all duration-500 ease-in-out flex flex-col justify-between min-w-0 p-6 md:p-8 text-white md:basis-0 ${
                     isOpen
-                      ? "flex-[3.5] shadow-lg"
-                      : "flex-1 hover:brightness-105"
+                      ? "md:flex-[3.5] md:min-w-[320px] shadow-lg"
+                      : "md:flex-1 md:min-w-[120px] hover:brightness-105"
                   }`}
                 >
                   {/* Background Image */}
                   <div className="absolute inset-0 bg-zinc-900">
                     <OptimizedImage
                       src={item.image}
-                      alt={item.title}
+                      alt=""
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
                       loading="lazy"
@@ -384,8 +335,8 @@ export function ProgramsSolutionsSection() {
                   />
 
                   {/* Bottom: Text Content */}
-                  <div className="space-y-3 relative z-10 mt-8">
-                    <h3 className="text-lg md:text-xl font-bold text-white tracking-tight font-heading leading-snug uppercase drop-shadow">
+                  <div className="space-y-3 relative z-10 mt-8 min-w-0">
+                    <h3 className="text-lg md:text-xl font-bold text-white tracking-tight font-heading leading-snug uppercase drop-shadow break-words line-clamp-3">
                       {item.title}
                     </h3>
 
