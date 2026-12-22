@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
+import type { OrganizationInfo } from "@/services/hero.service";
 
-export function ClientDeferredWrapper() {
-  const [Component, setComponent] = React.useState<React.ComponentType | null>(
-    null,
-  );
+export function ClientDeferredWrapper({
+  orgInfo,
+}: {
+  orgInfo?: OrganizationInfo;
+}) {
+  const [Component, setComponent] = React.useState<React.ComponentType<{
+    activeOrgInfo?: OrganizationInfo;
+  }> | null>(null);
 
   React.useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -77,5 +82,5 @@ export function ClientDeferredWrapper() {
     return <div className="min-h-[20vh]" />;
   }
 
-  return <Component />;
+  return <Component activeOrgInfo={orgInfo} />;
 }

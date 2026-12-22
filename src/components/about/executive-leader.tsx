@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import type { OrganizationLeader } from "@/services/hero.service";
 
@@ -24,6 +25,8 @@ export function ExecutiveLeader({ leader }: ExecutiveLeaderProps = {}) {
   const role = leader?.role?.trim() || DEFAULT_LEADER.role;
   const quote = leader?.quote?.trim() || DEFAULT_LEADER.quote;
   const avatarUrl = leader?.avatarUrl?.trim() || DEFAULT_LEADER.avatarUrl;
+  const ctaText = leader?.ctaText?.trim() || DEFAULT_LEADER.ctaText;
+  const ctaLink = leader?.ctaLink?.trim() || DEFAULT_LEADER.ctaLink;
 
   return (
     <motion.section
@@ -85,6 +88,13 @@ export function ExecutiveLeader({ leader }: ExecutiveLeaderProps = {}) {
                 </p>
               </div>
             </div>
+
+            <Link
+              href={ctaLink}
+              className="w-fit text-xs font-mono font-bold uppercase tracking-wider text-accent-red hover:underline"
+            >
+              {ctaText} →
+            </Link>
           </div>
         </div>
       </div>

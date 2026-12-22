@@ -36,6 +36,8 @@ export interface CommonCtaSectionProps {
   title?: React.ReactNode;
   /** Mô tả phụ */
   description?: string;
+  /** Dòng ghi chú nhỏ dưới các nút */
+  subtext?: string;
   /** Nút chính bên trái (Mặc định: "Liên hệ tư vấn giải pháp" -> /contact) */
   primaryButton?: CommonCtaButton | null;
   /** Nút phụ bên phải (Mặc định: "Khám phá giải pháp" -> mở Mega Menu) */
@@ -164,6 +166,7 @@ export function CommonCtaSection({
   badge = "Năng lực chuyển đổi số",
   title = "Hơn 100+ Công trình Trọng điểm trên Toàn Quốc",
   description = "Hãy liên hệ để kết nối công nghệ, chuyên gia và hệ sinh thái, cùng đưa chuyển đổi số vào thực tiễn.",
+  subtext,
   primaryButton,
   secondaryButton,
   className,
@@ -238,6 +241,12 @@ export function CommonCtaSection({
               />
             )}
           </div>
+        )}
+
+        {subtext && (
+          <p className="mt-6 text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl mx-auto">
+            {subtext}
+          </p>
         )}
       </div>
     </motion.div>

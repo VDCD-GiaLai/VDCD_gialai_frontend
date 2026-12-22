@@ -121,7 +121,7 @@ export function DeferredLandingContent({
           />
           <LatestNewsSection />
           <PartnersSection />
-          <LandingContactSection />
+          <LandingContactSection cta={activeOrgInfo?.ctaSection} />
         </>
       ) : (
         <div className="min-h-[20vh]" />

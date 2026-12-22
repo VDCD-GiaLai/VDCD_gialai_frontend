@@ -3,6 +3,7 @@ import { GsapHero } from "@/components/landing/gsap-hero/gsap-hero";
 import { ClientDeferredWrapper } from "@/components/landing/client-deferred-wrapper";
 import {
   fetchHeroSlidesFromApi,
+  fetchOrganizationInfoFromApi,
   MOCK_HERO_SLIDES,
 } from "@/services/hero.service";
 import {
@@ -24,7 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LandingPage() {
-  const heroSlides = await fetchHeroSlidesFromApi().catch(() => null);
+  const [heroSlides, orgInfo] = await Promise.all([
+    fetchHeroSlidesFromApi().catch(() => null),
+    fetchOrganizationInfoFromApi().catch(() => undefined),
+  ]);
   const activeSlides = heroSlides?.length ? heroSlides : MOCK_HERO_SLIDES;
 
   return (
@@ -32,7 +36,7 @@ export default async function LandingPage() {
       <GsapHero initialSlides={activeSlides} />
 
       {/* Below-the-fold content deferred to prioritize LCP on mobile & desktop */}
-      <ClientDeferredWrapper />
+      <ClientDeferredWrapper orgInfo={orgInfo} />
     </div>
   );
 }

@@ -87,6 +87,7 @@ export function AboutPageContent({
             orgInfo?.ctaSection?.description ||
             "Hãy liên hệ với chúng tôi để thiết kế các giải pháp công nghệ tối ưu nhất dành riêng cho doanh nghiệp, cơ quan của bạn tại địa bàn tỉnh."
           }
+          subtext={orgInfo?.ctaSection?.subtext}
           primaryButton={{
             label: orgInfo?.ctaSection?.buttonText || "Liên hệ hợp tác",
             href: orgInfo?.ctaSection?.buttonLink || "/contact",

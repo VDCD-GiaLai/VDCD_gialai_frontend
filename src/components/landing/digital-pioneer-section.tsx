@@ -43,6 +43,7 @@ export function DigitalPioneerSection({
         {/* ── Bottom Row: 4 Stats Unified Grid ── */}
         <OrganizationStatsGrid
           stats={orgInfo?.stats}
+          statsList={orgInfo?.statsList}
           showDescription={true}
           itemBgClassName="bg-canvas-white dark:bg-zinc-950 hover:bg-zinc-100/80 dark:hover:bg-zinc-900/80"
           className="pioneer-reveal mt-8"

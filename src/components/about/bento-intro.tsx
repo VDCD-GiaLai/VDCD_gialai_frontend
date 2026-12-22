@@ -121,12 +121,22 @@ export function BentoIntro({ orgInfo }: BentoIntroProps) {
   const shortName =
     orgInfo?.shortName || orgInfo?.abbreviation || "VDCD Gia Lai";
 
+  // Công tắc và liên kết trong tab "Thông tin & Thông báo" của admin
+  const showAnnouncement = orgInfo?.announcement?.isActive !== false;
+  const announcementLink = orgInfo?.announcement?.link?.trim();
+
   return (
     <section className="select-none">
       {/* 2-Column Responsive Grid: Left = Image + Caption, Right = Content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 lg:gap-x-12 gap-y-6 lg:gap-y-0 items-start">
         {/* ── LEFT: Base Image + Floating Loupe + Caption (lg:col-span-6) ── */}
-        <div className="lg:col-span-6 flex flex-col space-y-2.5">
+        <div
+          className={
+            showAnnouncement
+              ? "lg:col-span-6 flex flex-col space-y-2.5"
+              : "hidden"
+          }
+        >
           <div
             onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
@@ -176,17 +186,30 @@ export function BentoIntro({ orgInfo }: BentoIntroProps) {
           {/* Event Caption directly below image */}
           <div className="w-full px-2 sm:px-4 py-2 sm:py-3 dark:bg-zinc-900/60 transition-colors duration-300">
             <p className="text-xs sm:text-[13px] text-zinc-650 dark:text-zinc-400 italic leading-relaxed">
-              {eventCaption}
+              {announcementLink ? (
+                <a href={announcementLink} className="hover:text-accent-red">
+                  {eventCaption} →
+                </a>
+              ) : (
+                eventCaption
+              )}
             </p>
           </div>
         </div>
 
         {/* ── RIGHT: Title + 2 Paragraphs + Corporate Metadata (lg:col-span-6) ── */}
-        <div className="lg:col-span-6 flex flex-col justify-between space-y-4">
+        <div
+          className={`${showAnnouncement ? "lg:col-span-6" : "lg:col-span-12"} flex flex-col justify-between space-y-4`}
+        >
           <div className="space-y-3.5">
             <h1 className="text-xl sm:text-2xl md:text-2xl lg:text-3xl font-black tracking-tighter text-zinc-950 dark:text-white font-heading leading-tight uppercase transition-colors duration-300">
               {renderOrgName(orgInfo?.name)}
             </h1>
+            {orgInfo?.tagline ? (
+              <p className="text-sm font-bold text-accent-red">
+                {orgInfo.tagline}
+              </p>
+            ) : null}
             <p className="font-mono text-[#1b1b1d] dark:text-zinc-300 font-medium text-sm">
               <span className="text-zinc-950 dark:text-white font-bold">
                 Tên viết tắt:
@@ -199,6 +222,14 @@ export function BentoIntro({ orgInfo }: BentoIntroProps) {
               </span>{" "}
               {orgInfo?.businessLicenseNo || "4101443823"}
             </p>
+            {orgInfo?.foundedYear ? (
+              <p className="font-mono text-[#1b1b1d] dark:text-zinc-300 font-medium text-sm">
+                <span className="text-zinc-950 dark:text-white font-bold">
+                  Năm thành lập:
+                </span>{" "}
+                {orgInfo.foundedYear}
+              </p>
+            ) : null}
 
             <div className="space-y-3 text-zinc-650 dark:text-zinc-400 text-sm sm:text-[14.5px] leading-relaxed transition-colors duration-300">
               {renderDescription(orgInfo?.description)}
