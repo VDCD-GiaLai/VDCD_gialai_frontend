@@ -3,6 +3,8 @@
 import NextImage, { type ImageProps as NextImageProps } from "next/image";
 import { buildSrc, buildTransformationString } from "@imagekit/next";
 import type { Transformation } from "@imagekit/next";
+import MediaImage from "@/components/ui/media-image";
+import { isVideoUrl } from "@/lib/image-utils";
 
 /* ─────────────────────────────────────────────────────────────
    Constants
@@ -139,6 +141,10 @@ export function OptimizedImage({
         {...rest}
       />
     );
+  }
+
+  if (isVideoUrl(src)) {
+    return <MediaImage src={src} alt={alt} {...rest} />;
   }
 
   // ── Route 1: ImageKit URL (full URL or relative path) ─────────

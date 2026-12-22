@@ -10,6 +10,18 @@ export interface OptimizeImageOptions {
   isThumbnail?: boolean;
 }
 
+/** Clip và ảnh dùng chung trường URL, phân biệt bằng đuôi file */
+export function isVideoUrl(url?: string | null): boolean {
+  return !!url && /\.(webm|mp4)(?=$|[?#])/i.test(url);
+}
+
+/** Ảnh đại diện ImageKit tự tạo cho clip, dùng ở nơi chỉ nhận ảnh tĩnh (og:image) */
+export function videoPoster(url: string): string {
+  return isVideoUrl(url) && url.includes("ik.imagekit.io")
+    ? `${url.split("?")[0]}/ik-thumbnail.jpg`
+    : url;
+}
+
 export function getOptimizedImageUrl(
   rawUrl: string | undefined | null,
   options?: OptimizeImageOptions,
@@ -18,6 +30,9 @@ export function getOptimizedImageUrl(
 
   // Sanitize trailing backslashes or spaces
   const url = rawUrl.trim().replace(/\\+$/, "");
+
+  // Không transform clip: giữ nguyên bản đã nén
+  if (isVideoUrl(url)) return url;
 
   const w = options?.width ?? (options?.isThumbnail ? 400 : 1920);
   const q = options?.quality ?? (options?.isThumbnail ? 85 : 90);

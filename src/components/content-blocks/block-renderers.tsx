@@ -1,3 +1,4 @@
+import { MediaImg } from "@/components/ui/media-image";
 import React from "react";
 import type { ImageBlock } from "@/types";
 
@@ -93,8 +94,9 @@ export function renderPublicImageBlock(
       >
         {block.url ? (
           <figure className="slide-blog-figure flex flex-col">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            {}
+            <MediaImg
+              controls
               src={block.url}
               alt={block.alt || defaultAlt}
               className={`w-full rounded-lg object-cover ${aspectClass}`}
@@ -115,8 +117,9 @@ export function renderPublicImageBlock(
 
         {block.secondaryUrl ? (
           <figure className="slide-blog-figure flex flex-col">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            {}
+            <MediaImg
+              controls
               src={block.secondaryUrl}
               alt={block.secondaryAlt || defaultAlt}
               className={`w-full rounded-lg object-cover ${aspectClass}`}
@@ -146,8 +149,9 @@ export function renderPublicImageBlock(
         marginBottom: hasCustomBottom ? 0 : undefined,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      {}
+      <MediaImg
+        controls
         src={block.url}
         alt={block.alt || defaultAlt}
         className={`w-full rounded-lg object-cover ${aspectClass}`}

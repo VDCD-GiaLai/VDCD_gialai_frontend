@@ -4,6 +4,7 @@ import { API_BASE_URL, USE_MOCK_DATA } from "@/config/env";
 import { MOCK_HERO_SLIDES } from "@/data/hero.data";
 import { MOCK_PAGE_BANNERS } from "@/data/banners.data";
 import type { PageKey } from "@/types/banner";
+import { isVideoUrl, videoPoster } from "@/lib/image-utils";
 
 export const SITE_URL = "https://www.doimoisangtaogialai.vn";
 export const SITE_NAME = "Trung Tâm Đổi Mới Sáng Tạo Gia Lai";
@@ -175,8 +176,9 @@ export function formatShareImageUrl(
   versionInput?: string | number | Date | null,
 ): string | null {
   if (!rawUrl) return null;
-  const cleaned = rawUrl.trim().replace(/\\+$/, "");
-  if (!cleaned || isSvgUrl(cleaned)) return null;
+  // Clip: mạng xã hội cần ảnh tĩnh nên dùng ảnh đại diện của clip
+  const cleaned = videoPoster(rawUrl.trim().replace(/\\+$/, ""));
+  if (!cleaned || isSvgUrl(cleaned) || isVideoUrl(cleaned)) return null;
 
   const version = toVersionParam(cleaned, versionInput);
 

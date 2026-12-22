@@ -4,7 +4,8 @@ import * as React from "react";
 import { useRef } from "react";
 import { GSAP_HERO_SLIDES, type GsapHeroSlide } from "@/data/gsap-hero.data";
 import type { HeroSlideItem } from "@/data/hero.data";
-import { getOptimizedImageUrl } from "@/lib/image-utils";
+import { getOptimizedImageUrl, isVideoUrl } from "@/lib/image-utils";
+import { MediaVideo } from "@/components/ui/media-image";
 import { useGsapHero } from "@/hooks/use-gsap-hero";
 
 function ArrowRightIcon({ className }: { className?: string }) {
@@ -132,7 +133,13 @@ export function GsapHero({
                 }
               }}
             >
-              {isHero || thumbsReady ? (
+              {(isHero || thumbsReady) && isVideoUrl(slide.image) ? (
+                <MediaVideo
+                  src={slide.image}
+                  alt={slide.title + " " + slide.title2}
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none block"
+                />
+              ) : isHero || thumbsReady ? (
                 <picture className="absolute inset-0 w-full h-full pointer-events-none block">
                   {isHighRes ? (
                     <>

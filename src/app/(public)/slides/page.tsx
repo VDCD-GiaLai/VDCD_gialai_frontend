@@ -1,3 +1,4 @@
+import { MediaImg } from "@/components/ui/media-image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Sparkle } from "@phosphor-icons/react/dist/ssr";
@@ -59,8 +60,8 @@ export default async function SlidesIndexPage() {
             >
               {blog.heroImageUrl && (
                 <div className="relative aspect-[16/10] overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  {}
+                  <MediaImg
                     src={blog.heroImageUrl}
                     alt={blog.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
