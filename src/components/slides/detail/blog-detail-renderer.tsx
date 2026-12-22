@@ -1,3 +1,4 @@
+import { MediaImg } from "@/components/ui/media-image";
 import React from "react";
 import type {
   SlideDetailBlog,
@@ -132,8 +133,8 @@ export function BlogDetailRenderer({ blog }: BlogDetailRendererProps) {
         className="my-6 overflow-hidden rounded-xl slide-blog-figure"
         key="hero-media"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        {}
+        <MediaImg
           src={heroImageUrl}
           alt={title || "Ảnh bìa bài viết"}
           className="w-full max-h-[480px] object-cover rounded-xl"

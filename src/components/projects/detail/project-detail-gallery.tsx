@@ -1,5 +1,6 @@
 "use client";
 
+import { MediaImg } from "@/components/ui/media-image";
 import * as React from "react";
 import { useState, useRef, useEffect } from "react";
 
@@ -287,8 +288,8 @@ export function ProjectDetailGallery({
                 >
                   {/* Image Box */}
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-100 dark:bg-zinc-800">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    {}
+                    <MediaImg
                       src={imgSrc}
                       alt={img.caption || `Ảnh ${index + 1}`}
                       draggable={false}
@@ -368,8 +369,8 @@ export function ProjectDetailGallery({
                 }`}
               >
                 <div className="relative h-48 sm:h-56 w-full overflow-hidden bg-slate-100 dark:bg-zinc-800">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  {}
+                  <MediaImg
                     src={imgSrc}
                     alt={img.caption || `Ảnh ${index + 1}`}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover/gridcard:scale-105"
@@ -423,8 +424,9 @@ export function ProjectDetailGallery({
 
             {/* Modal Image Display */}
             <div className="relative flex items-center justify-center w-full flex-1 bg-black/95 min-h-[300px] max-h-[70vh] overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              {}
+              <MediaImg
+                controls
                 src={
                   galleryImages[selectedImageIndex].url ||
                   galleryImages[selectedImageIndex].src ||
