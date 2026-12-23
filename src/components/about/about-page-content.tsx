@@ -13,7 +13,6 @@ import { CoreFunctions } from "@/components/about/core-functions";
 import { CommonCtaSection } from "@/components/ui/common-cta-section";
 import { EcosystemNetwork } from "@/components/about/ecosystem-network";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
-import { OperationFieldsSection } from "@/components/about/operation-fields-section";
 import { ExecutiveLeader } from "@/components/about/executive-leader";
 
 export function AboutPageContent({
@@ -58,8 +57,6 @@ export function AboutPageContent({
 
         {/* Core Functions Section */}
         <CoreFunctions orientations={orgInfo?.developmentOrientations} />
-
-        <OperationFieldsSection fields={orgInfo?.operationFields} />
 
         {/* 4. Ecosystem Network Section */}
         <EcosystemNetwork
