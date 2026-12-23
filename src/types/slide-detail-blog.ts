@@ -254,6 +254,14 @@ export interface WidgetBlock {
   spacing?: BlockSpacing;
 }
 
+export interface TableBlock {
+  id: string;
+  type: "table";
+  /** text là HTML nội dòng */
+  rows: { text: string; header?: boolean }[][];
+  spacing?: BlockSpacing;
+}
+
 // ─── Discriminated Union of Blocks ──────────────────────────
 export type ContentBlock =
   | HeadingBlock
@@ -265,7 +273,8 @@ export type ContentBlock =
   | CtaBlock
   | QuoteBlock
   | HighlightBlock
-  | WidgetBlock;
+  | WidgetBlock
+  | TableBlock;
 
 /** Alias duy trì tương thích các components hiện có */
 export type SlideDetailBlogBlock = ContentBlock;
