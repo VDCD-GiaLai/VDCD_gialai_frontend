@@ -1,0 +1,53 @@
+import type { MetadataRoute } from "next";
+import { API_BASE_URL } from "@/config/env";
+import { SITE_URL } from "@/lib/seo-metadata";
+
+export const revalidate = 3600;
+
+const STATIC_PATHS = [
+  "",
+  "/about-us",
+  "/contact",
+  "/programs",
+  "/projects",
+  "/news",
+  "/careers",
+];
+
+interface SitemapArticle {
+  slug: string;
+  updatedAt?: string;
+}
+
+async function getJson(path: string) {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      next: { revalidate },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.data ?? json;
+  } catch {
+    // API lỗi thì sitemap vẫn còn các trang tĩnh
+    return null;
+  }
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [news, seo] = await Promise.all([
+    getJson("/articles?limit=100"),
+    getJson("/articles/seo-links"),
+  ]);
+  const articles: SitemapArticle[] = [
+    ...(news?.items ?? []),
+    ...(Array.isArray(seo) ? seo : []),
+  ];
+
+  return [
+    ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path || "/"}` })),
+    ...articles.map((a) => ({
+      url: `${SITE_URL}/news/${a.slug}`,
+      lastModified: a.updatedAt,
+    })),
+  ];
+}

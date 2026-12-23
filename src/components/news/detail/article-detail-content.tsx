@@ -140,12 +140,12 @@ export function ArticleDetailContent({
 
   // ── 4. Tags List ──
   const tagList = React.useMemo(() => {
-    if (!article.tags) return [];
+    if (!article.tags || article.category === "SEO") return [];
     return article.tags
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-  }, [article.tags]);
+  }, [article.tags, article.category]);
 
   // ── 5. Social Share Handlers ──
   const handleCopyLink = async () => {
@@ -282,9 +282,13 @@ export function ArticleDetailContent({
                 article.title || "Ảnh bài viết",
               );
 
-            case "list":
+            case "list": {
+              const ordered = block.listType === "ordered";
+              const ListTag = ordered ? "ol" : "ul";
               return (
-                <ul className="slide-blog-list space-y-2 my-4 pl-2 text-base leading-relaxed">
+                <ListTag
+                  className={`slide-blog-list space-y-2 my-4 pl-2 text-base leading-relaxed ${ordered ? "slide-blog-list--ordered" : ""}`}
+                >
                   {block.items.map((item, idx) => (
                     <li
                       key={typeof item === "object" && item.id ? item.id : idx}
@@ -297,7 +301,31 @@ export function ArticleDetailContent({
                       />
                     </li>
                   ))}
-                </ul>
+                </ListTag>
+              );
+            }
+
+            case "table":
+              return (
+                <div className="my-6 overflow-x-auto">
+                  <table className="slide-blog-table">
+                    <tbody>
+                      {block.rows.map((row, r) => (
+                        <tr key={r}>
+                          {row.map((cell, c) => {
+                            const Cell = cell.header ? "th" : "td";
+                            return (
+                              <Cell
+                                key={c}
+                                dangerouslySetInnerHTML={{ __html: cell.text }}
+                              />
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               );
 
             case "section":
@@ -391,7 +419,7 @@ export function ArticleDetailContent({
                       Tin tức
                     </Link>
                   </li>
-                  {article.category && (
+                  {article.category && article.category !== "SEO" && (
                     <>
                       <li className="opacity-50">/</li>
                       <li className="text-[#011A42] dark:text-zinc-200 line-clamp-1 max-w-[200px]">
@@ -403,7 +431,7 @@ export function ArticleDetailContent({
               </nav>
 
               <div className="flex items-center gap-3 text-xs text-secondary dark:text-zinc-400">
-                {article.category && (
+                {article.category && article.category !== "SEO" && (
                   <span className="inline-flex items-center rounded-full bg-[#ca2a30]/10 px-2.5 py-0.5 font-semibold text-[#ca2a30]">
                     {article.category}
                   </span>

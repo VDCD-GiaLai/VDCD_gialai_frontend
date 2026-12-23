@@ -273,3 +273,42 @@
 .dark .slide-blog-highlight__text {
   color: #e2e8f0;
 }
+
+/* ── Danh sách số, bảng, link trong danh sách ─────────────── */
+.slide-blog-list--ordered {
+  list-style-type: decimal;
+}
+
+.slide-blog-list a,
+.slide-blog-table a {
+  color: #ca2a30;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.slide-blog-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #2d3748;
+  line-height: 1.6;
+}
+
+.slide-blog-table th,
+.slide-blog-table td {
+  border: 1px solid #ccd5de;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.slide-blog-table th {
+  background: #eaf1f8;
+}
+
+.dark .slide-blog-table {
+  color: #cbd5e1;
+}
+
+.dark .slide-blog-table th {
+  background: #1e293b;
+}

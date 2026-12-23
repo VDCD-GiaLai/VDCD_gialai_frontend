@@ -5,4 +5,4 @@ Allow: /favicon-*.png
 Allow: /apple-touch-icon.png
 Allow: /logo.svg
 
-Sitemap: https://trungtamdoimoisangtao.com/sitemap.xml
+Sitemap: https://www.doimoisangtaogialai.vn/sitemap.xml
