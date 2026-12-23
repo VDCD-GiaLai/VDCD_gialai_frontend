@@ -2,7 +2,8 @@ import type { MetadataRoute } from "next";
 import { API_BASE_URL } from "@/config/env";
 import { SITE_URL } from "@/lib/seo-metadata";
 
-export const revalidate = 3600;
+// Tạo mới mỗi lần gọi: bản ISR đã kẹt ở lần build đầu, thiếu các bài SEO
+export const dynamic = "force-dynamic";
 
 const STATIC_PATHS = [
   "",
@@ -21,9 +22,7 @@ interface SitemapArticle {
 
 async function getJson(path: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      next: { revalidate },
-    });
+    const res = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store" });
     if (!res.ok) return null;
     const json = await res.json();
     return json?.data ?? json;
