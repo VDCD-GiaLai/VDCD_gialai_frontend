@@ -224,6 +224,36 @@ export interface CtaBlock {
   spacing?: BlockSpacing;
 }
 
+// ─── Widget Block ───────────────────────────────────────────
+export type WidgetColor =
+  | "red" | "orange" | "yellow" | "green" | "teal" | "blue"
+  | "navy" | "purple" | "pink" | "gray" | "black";
+
+export interface WidgetItem {
+  id: string;
+  title: string;
+  description?: string;
+  url: string;
+  imageUrl?: string;
+}
+
+export interface WidgetBlock {
+  id: string;
+  type: "widget";
+  kicker?: string;
+  title?: string;
+  variant: "list" | "grid" | "spot" | "steps" | "cover" | "slide" | "compact" | "zigzag";
+  /** "white" | "none" | WidgetColor | mã #rrggbb */
+  background: string;
+  tone: "light" | "solid";
+  accent: WidgetColor;
+  radius: "soft" | "square";
+  showImage: boolean;
+  columns: number;
+  items: WidgetItem[];
+  spacing?: BlockSpacing;
+}
+
 // ─── Discriminated Union of Blocks ──────────────────────────
 export type ContentBlock =
   | HeadingBlock
@@ -234,7 +264,8 @@ export type ContentBlock =
   | SectionBlock
   | CtaBlock
   | QuoteBlock
-  | HighlightBlock;
+  | HighlightBlock
+  | WidgetBlock;
 
 /** Alias duy trì tương thích các components hiện có */
 export type SlideDetailBlogBlock = ContentBlock;

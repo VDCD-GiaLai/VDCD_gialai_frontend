@@ -9,6 +9,7 @@ import type {
   ListType,
 } from "@/types";
 import { CtaBlockRenderer } from "@/components/content-blocks/cta-block-renderer";
+import { WidgetBlockRenderer } from "@/components/content-blocks/widget-block-renderer";
 import {
   getHeadingStyles,
   getParagraphStyles,
@@ -265,6 +266,9 @@ export function BlogDetailRenderer({ blog }: BlogDetailRendererProps) {
 
             case "cta":
               return <CtaBlockRenderer block={block} />;
+
+            case "widget":
+              return <WidgetBlockRenderer block={block} />;
 
             default:
               return null;

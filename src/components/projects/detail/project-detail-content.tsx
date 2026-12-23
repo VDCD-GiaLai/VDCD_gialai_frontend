@@ -31,6 +31,7 @@ import type {
   HeroMeta,
 } from "@/types";
 import { CtaBlockRenderer } from "@/components/content-blocks/cta-block-renderer";
+import { WidgetBlockRenderer } from "@/components/content-blocks/widget-block-renderer";
 import {
   getHeadingStyles,
   getParagraphStyles,
@@ -394,6 +395,9 @@ export function ProjectDetailContent({
                   />
                 </aside>
               );
+
+            case "widget":
+              return <WidgetBlockRenderer block={block} />;
 
             case "cta":
               return <CtaBlockRenderer block={block} />;
