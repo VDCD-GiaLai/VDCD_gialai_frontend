@@ -17,6 +17,7 @@ export function WidgetBlockRenderer({ block }: { block: WidgetBlock }) {
   const items = block.items ?? [];
   const custom = block.background.startsWith("#");
   const plain = block.background === "white" || block.background === "none";
+  const center = block.align === "center";
   const style = {
     "--rest": Math.max(items.length - 1, 1),
     ...(custom ? { "--bg": block.background } : {}),
@@ -33,7 +34,10 @@ export function WidgetBlockRenderer({ block }: { block: WidgetBlock }) {
       data-accent={block.accent}
       data-radius={block.radius}
       data-images={block.showImage ? "on" : "off"}
-      data-columns={block.columns}
+      // Canh trái: ít mục hơn số cột thì các mục giãn ra lấp đầy hàng.
+      data-columns={center ? block.columns : Math.min(block.columns, items.length)}
+      data-count={items.length}
+      data-align={center ? "center" : "left"}
     >
       {(block.kicker || block.title) && (
         <div className="vw-head">
