@@ -22,13 +22,13 @@ export async function generateMetadata({
 
   if (!blog || !blog.isPublished) {
     return buildPageMetadata({
-      title: "Bài viết không tồn tại | VDCD Group",
+      title: "Bài viết không tồn tại | VDCD Gia Lai",
       description: "Không tìm thấy nội dung bài viết chi tiết slide.",
       path: `/slides/${slug}`,
     });
   }
 
-  const title = blog.seoTitle || `${blog.title} | VDCD Group`;
+  const title = blog.seoTitle || `${blog.title} | VDCD Gia Lai`;
   const description =
     blog.metaDescription ||
     blog.excerpt ||

@@ -7,7 +7,7 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
-    title: "Blog | VDCD Gia Lai",
+    title: "Blog đổi mới sáng tạo và chuyển đổi số | VDCD Gia Lai",
     description:
       "Góc nhìn và phân tích về đổi mới sáng tạo, chuyển đổi số từ VDCD Gia Lai.",
     path: "/blog",

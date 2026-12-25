@@ -20,7 +20,7 @@ export async function generateMetadata({
 
   if (!project) {
     return buildPageMetadata({
-      title: "Dự án không tồn tại | VDCD Group",
+      title: "Dự án không tồn tại | VDCD Gia Lai",
       description: "Không tìm thấy thông tin dự án.",
       path: `/projects/${slug}`,
       pageBannerKey: "projects",

@@ -107,6 +107,7 @@ export async function generateMetadata(): Promise<Metadata> {
       google: [
         "ExpqV1anfeq31VR4P_Sy7ZOaIP3qFTGSkzQvHWSc-OA",
         "OHDk64-l82grYN7qxgpHNqvavI8LupO3hDA6gd-zeeA",
+        "9Ta1fPOHsRgSkqq2xZd4Keyzpk6YW-xS-8am5YE8wAw",
       ],
     },
     other: {

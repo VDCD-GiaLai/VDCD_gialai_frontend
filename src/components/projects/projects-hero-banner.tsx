@@ -161,7 +161,7 @@ export function ProjectsHeroBanner() {
           </Link>
 
           <div className="flex items-center gap-4 w-full">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tighter text-white uppercase leading-none font-heading shrink-0"></h1>
+            <h1 className="sr-only">Dự án tiêu biểu</h1>
           </div>
         </div>
 

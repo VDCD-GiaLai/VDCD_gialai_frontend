@@ -234,7 +234,7 @@ export function GsapHero({
                 {slides[0]?.place}
               </div>
             </div>
-            <h1 className="contents">
+            <div className="contents">
               <div className="title-box-1 text-2xl min-[380px]:text-3xl md:text-5xl xl:text-6xl font-heading">
                 <div className="title-1 font-bold tracking-tighter leading-none uppercase text-white font-heading whitespace-nowrap">
                   {slides[0]?.title}
@@ -245,7 +245,7 @@ export function GsapHero({
                   {slides[0]?.title2}
                 </div>
               </div>
-            </h1>
+            </div>
             <div className="desc text-zinc-300 max-w-lg mt-4 text-sm md:text-base leading-relaxed">
               {slides[0]?.desc}
             </div>

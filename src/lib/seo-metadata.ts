@@ -13,6 +13,12 @@ export const DEFAULT_SITE_TITLE =
 export const DEFAULT_SITE_DESCRIPTION =
   "Trung tâm Đổi mới Sáng tạo Gia Lai kết nối công nghệ, chuyên gia và nguồn lực, đồng hành cùng doanh nghiệp, startup và cơ quan quản lý trong đổi mới sáng tạo và chuyển đổi số.";
 
+/** Google cắt tiêu đề quá khoảng 60 ký tự nên bài dài thì bỏ tên thương hiệu */
+export function pageTitle(title: string): string {
+  const full = `${title} | VDCD Gia Lai`;
+  return full.length > 60 ? title : full;
+}
+
 const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
 const LOCAL_DEFAULT_BANNER_PATH = "/images/slides/quynhon-1280.webp";
