@@ -17,6 +17,7 @@ import {
   SquaresFour,
 } from "@phosphor-icons/react";
 import { formatDate, copyToClipboard } from "@/lib/utils";
+import { trackBlog, trackBlogView } from "@/lib/blog-track";
 import type {
   Article,
   ArticleDetail,
@@ -49,6 +50,11 @@ export function ArticleDetailContent({
   relatedArticles = [],
 }: ArticleDetailContentProps) {
   const [isCopied, setIsCopied] = React.useState(false);
+
+  const blogId = article.category === "Blog" ? article.id : null;
+  React.useEffect(() => {
+    if (blogId) trackBlogView(blogId);
+  }, [blogId]);
 
   // ── 1. Reading Progress Bar ──
   const { scrollYProgress } = useScroll();
@@ -141,10 +147,13 @@ export function ArticleDetailContent({
   // ── 4. Tags List ──
   const tagList = React.useMemo(() => {
     if (!article.tags || article.category === "SEO") return [];
-    return article.tags
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
+    return (
+      article.tags
+        .split(",")
+        .map((t) => t.trim())
+        // "AI soạn" là nhãn nội bộ của admin, không hiện cho người đọc
+        .filter((tag) => tag && tag !== "AI soạn")
+    );
   }, [article.tags, article.category]);
 
   // ── 5. Social Share Handlers ──
@@ -413,20 +422,22 @@ export function ArticleDetailContent({
                   <li className="opacity-50">/</li>
                   <li>
                     <Link
-                      href="/news"
+                      href={article.category === "Blog" ? "/blog" : "/news"}
                       className="hover:text-[#ca2a30] transition-colors duration-200"
                     >
-                      Tin tức
+                      {article.category === "Blog" ? "Blog" : "Tin tức"}
                     </Link>
                   </li>
-                  {article.category && article.category !== "SEO" && (
-                    <>
-                      <li className="opacity-50">/</li>
-                      <li className="text-[#011A42] dark:text-zinc-200 line-clamp-1 max-w-[200px]">
-                        {article.category}
-                      </li>
-                    </>
-                  )}
+                  {article.category &&
+                    article.category !== "SEO" &&
+                    article.category !== "Blog" && (
+                      <>
+                        <li className="opacity-50">/</li>
+                        <li className="text-[#011A42] dark:text-zinc-200 line-clamp-1 max-w-[200px]">
+                          {article.category}
+                        </li>
+                      </>
+                    )}
                 </ol>
               </nav>
 
@@ -450,7 +461,14 @@ export function ArticleDetailContent({
             </div>
 
             {/* Visual Content Renderer */}
-            <article className="slide-detail-article py-6">
+            <article
+              className="slide-detail-article py-6"
+              onClickCapture={(event) => {
+                // Chỉ đếm liên kết dẫn về trang của mình
+                const link = (event.target as Element).closest('a[href^="/"]');
+                if (blogId && link) trackBlog(blogId, "click");
+              }}
+            >
               {/* Hero Layout Switcher */}
               {heroPlacement === "above_title" && (
                 <>
@@ -557,10 +575,12 @@ export function ArticleDetailContent({
                 </div>
 
                 <Link
-                  href="/news"
+                  href={article.category === "Blog" ? "/blog" : "/news"}
                   className="inline-flex items-center gap-2 text-xs font-mono-label font-bold text-[#ca2a30] uppercase tracking-wider hover:underline underline-offset-4"
                 >
-                  Xem tất cả tin tức & sự kiện
+                  {article.category === "Blog"
+                    ? "Xem tất cả bài blog"
+                    : "Xem tất cả tin tức & sự kiện"}
                   <ArrowRight className="w-3.5 h-3.5" weight="bold" />
                 </Link>
               </div>

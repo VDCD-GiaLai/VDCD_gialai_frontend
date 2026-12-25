@@ -30,12 +30,16 @@ export function WidgetBlockRenderer({ block }: { block: WidgetBlock }) {
       data-variant={block.variant}
       data-surface={custom ? "custom" : plain ? block.background : block.tone}
       data-color={custom || plain ? undefined : block.background}
-      data-ink={custom ? (isDarkHex(block.background) ? "white" : "dark") : undefined}
+      data-ink={
+        custom ? (isDarkHex(block.background) ? "white" : "dark") : undefined
+      }
       data-accent={block.accent}
       data-radius={block.radius}
       data-images={block.showImage ? "on" : "off"}
       // Canh trái: ít mục hơn số cột thì các mục giãn ra lấp đầy hàng.
-      data-columns={center ? block.columns : Math.min(block.columns, items.length)}
+      data-columns={
+        center ? block.columns : Math.min(block.columns, items.length)
+      }
       data-count={items.length}
       data-align={center ? "center" : "left"}
     >
@@ -55,7 +59,9 @@ export function WidgetBlockRenderer({ block }: { block: WidgetBlock }) {
               </span>
               <span className="vw-body">
                 <span className="vw-t">{item.title}</span>
-                {item.description && <span className="vw-d">{item.description}</span>}
+                {item.description && (
+                  <span className="vw-d">{item.description}</span>
+                )}
                 <span className="vw-go">Xem chi tiết →</span>
               </span>
             </>
@@ -65,7 +71,13 @@ export function WidgetBlockRenderer({ block }: { block: WidgetBlock }) {
               {content}
             </Link>
           ) : (
-            <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="vw-item">
+            <a
+              key={item.id}
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vw-item"
+            >
               {content}
             </a>
           );

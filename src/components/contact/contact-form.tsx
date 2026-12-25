@@ -21,6 +21,7 @@ import {
   contactFormSchema,
   type ContactFormInput,
 } from "@/schemas/contact.schema";
+import { trackBlogContact } from "@/lib/blog-track";
 import { ContactService } from "@/services/contact.service";
 import type { CreateContactPayload } from "@/types/contact";
 import {
@@ -257,6 +258,7 @@ export function ContactForm({
       };
 
       const result = await ContactService.submitContact(payload);
+      trackBlogContact();
       setServerMessage(
         result?.message || "Gửi thành công. Chúng tôi sẽ liên hệ sớm nhất!",
       );

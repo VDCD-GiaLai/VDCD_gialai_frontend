@@ -66,3 +66,11 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Bài Blog có khu vực riêng, không nằm dưới /news */
+export function articlePath(article: {
+  slug: string;
+  category?: string | null;
+}) {
+  return `/${article.category === "Blog" ? "blog" : "news"}/${article.slug}`;
+}

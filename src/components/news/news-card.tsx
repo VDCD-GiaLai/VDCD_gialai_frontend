@@ -5,7 +5,7 @@ import Link from "next/link";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { motion } from "framer-motion";
 import { Calendar } from "@phosphor-icons/react";
-import { formatDate } from "@/lib/utils";
+import { formatDate, articlePath } from "@/lib/utils";
 import type { Article } from "@/types";
 
 const fadeInUp = {
@@ -34,7 +34,7 @@ export const NewsCard = ({ article }: NewsCardProps) => {
   return (
     <motion.article className="article-card group" variants={fadeInUp}>
       <Link
-        href={`/news/${article.slug}`}
+        href={articlePath(article)}
         className="block"
         aria-label={`Đọc bài viết: ${article.title}`}
       >
