@@ -226,8 +226,17 @@ export interface CtaBlock {
 
 // ─── Widget Block ───────────────────────────────────────────
 export type WidgetColor =
-  | "red" | "orange" | "yellow" | "green" | "teal" | "blue"
-  | "navy" | "purple" | "pink" | "gray" | "black";
+  | "red"
+  | "orange"
+  | "yellow"
+  | "green"
+  | "teal"
+  | "blue"
+  | "navy"
+  | "purple"
+  | "pink"
+  | "gray"
+  | "black";
 
 export interface WidgetItem {
   id: string;
@@ -242,7 +251,15 @@ export interface WidgetBlock {
   type: "widget";
   kicker?: string;
   title?: string;
-  variant: "list" | "grid" | "spot" | "steps" | "cover" | "slide" | "compact" | "zigzag";
+  variant:
+    | "list"
+    | "grid"
+    | "spot"
+    | "steps"
+    | "cover"
+    | "slide"
+    | "compact"
+    | "zigzag";
   /** "white" | "none" | WidgetColor | mã #rrggbb */
   background: string;
   tone: "light" | "solid";

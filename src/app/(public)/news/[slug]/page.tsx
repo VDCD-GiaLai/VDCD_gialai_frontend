@@ -7,6 +7,7 @@ import {
 import { MOCK_ARTICLES } from "@/data/news.data";
 import { ArticleDetailContent } from "@/components/news/detail/article-detail-content";
 import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
+import { articlePath } from "@/lib/utils";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -56,7 +57,7 @@ export async function generateMetadata({
   return buildPageMetadata({
     title,
     description,
-    path: `/news/${slug}`,
+    path: articlePath({ slug, category: article.category }),
     type: "article",
     imageUrl: ogImage,
     pageBannerKey: "news",

@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@heroui/react";
 import { fetchArticlesFromApi } from "@/services/article.service";
 import { NEWS_CATEGORIES } from "@/data/news.data";
-import { formatDate } from "@/lib/utils";
+import { formatDate, articlePath } from "@/lib/utils";
 import type { Article } from "@/types";
 
 const ITEMS_PER_PAGE = 9;
@@ -52,7 +52,7 @@ const VerticalCard = ({ article, priority = false }: VerticalCardProps) => {
   return (
     <motion.article className="article-card group" variants={fadeInUp}>
       <Link
-        href={`/news/${article.slug}`}
+        href={articlePath(article)}
         className="block h-full"
         aria-label={`Đọc bài viết: ${article.title}`}
       >
@@ -121,7 +121,7 @@ const WideCard = ({ article }: WideCardProps) => {
   return (
     <motion.article className="news-wide-card group" variants={fadeInUp}>
       <Link
-        href={`/news/${article.slug}`}
+        href={articlePath(article)}
         className="block"
         aria-label={`Đọc bài viết: ${article.title}`}
       >
@@ -183,7 +183,7 @@ interface TextRowProps {
 const TextRow = ({ article }: TextRowProps) => (
   <motion.article className="group" variants={fadeInUp}>
     <Link
-      href={`/news/${article.slug}`}
+      href={articlePath(article)}
       className="news-text-row block"
       aria-label={`Đọc bài viết: ${article.title}`}
     >
@@ -318,7 +318,12 @@ const EditorialLayout = ({ articles }: EditorialLayoutProps) => {
    Main Component
    ──────────────────────────────────────────────────────── */
 
-export const NewsGrid = () => {
+interface NewsGridProps {
+  /** Khóa vào một chuyên mục và ẩn thanh chọn chuyên mục (trang Blog) */
+  category?: string;
+}
+
+export const NewsGrid = ({ category: fixedCategory }: NewsGridProps) => {
   const [articles, setArticles] = React.useState<Article[]>([]);
   const [totalPages, setTotalPages] = React.useState(1);
   const [currentPage, setCurrentPage] = React.useState(1);
@@ -332,7 +337,8 @@ export const NewsGrid = () => {
       setIsLoading(true);
       try {
         const category =
-          activeCategory === "Tất cả" ? undefined : activeCategory;
+          fixedCategory ??
+          (activeCategory === "Tất cả" ? undefined : activeCategory);
         const tags = searchQuery || undefined;
         const result = await fetchArticlesFromApi({
           page: currentPage,
@@ -359,7 +365,7 @@ export const NewsGrid = () => {
     return () => {
       ignore = true;
     };
-  }, [currentPage, activeCategory, searchQuery]);
+  }, [currentPage, activeCategory, searchQuery, fixedCategory]);
 
   const handleCategoryChange = (category: string) => {
     setActiveCategory(category);
@@ -396,7 +402,7 @@ export const NewsGrid = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <nav className="news-category-nav" aria-label="Chuyên mục tin tức">
-              {NEWS_CATEGORIES.map((cat) => (
+              {(fixedCategory ? [] : NEWS_CATEGORIES).map((cat) => (
                 <button
                   key={cat}
                   type="button"

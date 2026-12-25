@@ -173,6 +173,17 @@ export function Header() {
             Tin tức
           </Link>
           <Link
+            href="/blog"
+            prefetch={false}
+            className={`hover:text-primary transition-colors ${
+              pathname === "/blog" || pathname.startsWith("/blog/")
+                ? "text-primary font-semibold"
+                : ""
+            }`}
+          >
+            Blog
+          </Link>
+          <Link
             href="/careers"
             prefetch={false}
             className={`hover:text-primary transition-colors ${
@@ -307,6 +318,18 @@ export function Header() {
           }`}
         >
           Tin tức
+        </Link>
+        <Link
+          href="/blog"
+          prefetch={false}
+          onClick={() => setIsMobileMenuOpen(false)}
+          className={`px-6 py-3.5 hover:text-accent-red hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors ${
+            pathname === "/blog" || pathname.startsWith("/blog/")
+              ? "text-accent-red font-semibold bg-zinc-50 dark:bg-zinc-900/40"
+              : "text-zinc-800 dark:text-zinc-200"
+          }`}
+        >
+          Blog
         </Link>
         <Link
           href="/careers"
