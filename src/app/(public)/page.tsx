@@ -33,6 +33,10 @@ export default async function LandingPage() {
 
   return (
     <div className="w-full bg-canvas-white dark:bg-zinc-950 transition-colors duration-300">
+      {/* H1 cố định; chữ trên slide đổi liên tục nên không làm tiêu đề trang */}
+      <h1 className="sr-only">
+        Trung tâm Đổi mới Sáng tạo Gia Lai: giải pháp công nghệ và chuyển đổi số
+      </h1>
       <GsapHero initialSlides={activeSlides} />
 
       {/* Below-the-fold content deferred to prioritize LCP on mobile & desktop */}

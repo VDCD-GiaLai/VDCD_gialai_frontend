@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const firstBlog = blogs.find((b) => b.isPublished && b.heroImageUrl);
 
   return buildPageMetadata({
-    title: "Dự án & Chuyên đề Slide | VDCD Group",
+    title: "Dự án & Chuyên đề Slide | VDCD Gia Lai",
     description:
       "Danh sách các bài viết chi tiết, chuyên đề công nghệ và dự án trọng điểm tại VDCD Group.",
     path: "/slides",

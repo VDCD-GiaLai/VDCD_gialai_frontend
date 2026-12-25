@@ -6,7 +6,11 @@ import {
 } from "@/services/solution.service";
 import { ALL_MOCK_SOLUTIONS } from "@/data/solutions.data";
 import { SolutionDetailContent } from "@/components/solution/detail/solution-detail-content";
-import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
+import {
+  buildPageMetadata,
+  findFirstImageInBlocks,
+  pageTitle,
+} from "@/lib/seo-metadata";
 
 /* ────────────────────────────────────────────────────────
    Dynamic Metadata
@@ -22,14 +26,14 @@ export async function generateMetadata({
 
   if (!solution || solution.isPublished === false) {
     return buildPageMetadata({
-      title: "Giải pháp không tồn tại | VDCD Group",
+      title: "Giải pháp không tồn tại | VDCD Gia Lai",
       description: "Không tìm thấy nội dung giải pháp công nghệ số.",
       path: `/solution/${slug}`,
       pageBannerKey: "solutions",
     });
   }
 
-  const title = solution.metaTitle || `${solution.title} | VDCD Gia Lai`;
+  const title = solution.metaTitle || pageTitle(solution.title);
   const description =
     solution.metaDescription ||
     solution.shortDescription ||

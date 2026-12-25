@@ -6,7 +6,12 @@ import {
 } from "@/services/article.service";
 import { MOCK_ARTICLES } from "@/data/news.data";
 import { ArticleDetailContent } from "@/components/news/detail/article-detail-content";
-import { buildPageMetadata, findFirstImageInBlocks } from "@/lib/seo-metadata";
+import { ArticleJsonLd } from "@/components/news/detail/article-json-ld";
+import {
+  buildPageMetadata,
+  findFirstImageInBlocks,
+  pageTitle,
+} from "@/lib/seo-metadata";
 import { articlePath } from "@/lib/utils";
 
 interface PageProps {
@@ -25,14 +30,14 @@ export async function generateMetadata({
 
   if (!article || !article.isPublished) {
     return buildPageMetadata({
-      title: "Bài viết không tồn tại | VDCD Group",
+      title: "Bài viết không tồn tại | VDCD Gia Lai",
       description: "Không tìm thấy nội dung bài viết.",
       path: `/news/${slug}`,
       pageBannerKey: "news",
     });
   }
 
-  const title = article.metaTitle || `${article.title} | VDCD Group`;
+  const title = article.metaTitle || pageTitle(article.title);
   const description =
     article.metaDescription ||
     article.excerpt ||
@@ -108,6 +113,12 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   }
 
   return (
-    <ArticleDetailContent article={article} relatedArticles={relatedArticles} />
+    <>
+      <ArticleJsonLd article={article} />
+      <ArticleDetailContent
+        article={article}
+        relatedArticles={relatedArticles}
+      />
+    </>
   );
 }

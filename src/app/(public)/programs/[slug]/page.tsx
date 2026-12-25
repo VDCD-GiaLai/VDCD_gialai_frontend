@@ -22,7 +22,7 @@ export async function generateMetadata({
 
   if (!program || program.isPublished === false) {
     return buildPageMetadata({
-      title: "Chương trình không tồn tại | VDCD Group",
+      title: "Chương trình không tồn tại | VDCD Gia Lai",
       description: "Không tìm thấy nội dung chương trình đổi mới sáng tạo.",
       path: `/programs/${slug}`,
       pageBannerKey: "programs",

@@ -6,7 +6,8 @@ export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
-    title: "Dự án tiêu biểu | VDCD Group – Giám sát & Chuyển đổi số công trình",
+    title:
+      "Dự án tiêu biểu | VDCD Gia Lai – Giám sát & Chuyển đổi số công trình",
     description:
       "Khám phá những dự án trọng điểm VDCD đã triển khai trên toàn quốc — từ sân bay quốc tế, khu kinh tế chiến lược đến bảo tồn di sản văn hóa.",
     path: "/projects",
