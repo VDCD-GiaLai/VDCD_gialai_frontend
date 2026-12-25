@@ -1,5 +1,7 @@
 "use client";
 
+import { MediaVideo } from "@/components/ui/media-image";
+import { isVideoUrl } from "@/lib/image-utils";
 import React, { useState, useCallback } from "react";
 import { MagnifyingGlassPlus } from "@phosphor-icons/react";
 import type { OrganizationInfo } from "@/services/hero.service";
@@ -144,33 +146,45 @@ export function BentoIntro({ orgInfo }: BentoIntroProps) {
             className="relative overflow-hidden bg-zinc-950 shadow-md group transition-all duration-300 hover:shadow-xl cursor-crosshair"
           >
             {/* 1. Static Base Image (1x - Does not scale or move) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={eventImage}
-              alt="Hội nghị Xúc tiến đầu tư tỉnh Gia Lai năm 2026"
-              draggable={false}
-              className="w-full h-auto object-cover select-none pointer-events-none block"
-            />
+            {isVideoUrl(eventImage) ? (
+              <MediaVideo
+                src={eventImage}
+                alt={eventCaption}
+                controls
+                className="w-full h-auto block"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={eventImage}
+                alt="Hội nghị Xúc tiến đầu tư tỉnh Gia Lai năm 2026"
+                draggable={false}
+                className="w-full h-auto object-cover select-none pointer-events-none block"
+              />
+            )}
 
             {/* 2. Floating Magnifier Glass Loupe (Follows Cursor) */}
-            {isHovered && bounds.width > 0 && bounds.height > 0 && (
-              <div
-                style={{
-                  width: `${LENS_SIZE}px`,
-                  height: `${LENS_SIZE}px`,
-                  left: `${cursor.x - LENS_SIZE / 2}px`,
-                  top: `${cursor.y - LENS_SIZE / 2}px`,
-                  backgroundImage: `url(${eventImage})`,
-                  backgroundRepeat: "no-repeat",
-                  backgroundSize: `${bounds.width * ZOOM}px ${bounds.height * ZOOM}px`,
-                  backgroundPosition: `-${cursor.x * ZOOM - LENS_SIZE / 2}px -${cursor.y * ZOOM - LENS_SIZE / 2}px`,
-                }}
-                className="absolute rounded-full border-2 border-white/95 shadow-[0_0_25px_rgba(0,0,0,0.7),inset_0_0_12px_rgba(0,0,0,0.25)] pointer-events-none z-30 ring-2 ring-black/40 ring-offset-0"
-              >
-                {/* Subtle Optical Crosshair Highlight */}
-                <div className="w-full h-full rounded-full bg-radial from-transparent via-transparent to-black/15 pointer-events-none" />
-              </div>
-            )}
+            {!isVideoUrl(eventImage) &&
+              isHovered &&
+              bounds.width > 0 &&
+              bounds.height > 0 && (
+                <div
+                  style={{
+                    width: `${LENS_SIZE}px`,
+                    height: `${LENS_SIZE}px`,
+                    left: `${cursor.x - LENS_SIZE / 2}px`,
+                    top: `${cursor.y - LENS_SIZE / 2}px`,
+                    backgroundImage: `url(${eventImage})`,
+                    backgroundRepeat: "no-repeat",
+                    backgroundSize: `${bounds.width * ZOOM}px ${bounds.height * ZOOM}px`,
+                    backgroundPosition: `-${cursor.x * ZOOM - LENS_SIZE / 2}px -${cursor.y * ZOOM - LENS_SIZE / 2}px`,
+                  }}
+                  className="absolute rounded-full border-2 border-white/95 shadow-[0_0_25px_rgba(0,0,0,0.7),inset_0_0_12px_rgba(0,0,0,0.25)] pointer-events-none z-30 ring-2 ring-black/40 ring-offset-0"
+                >
+                  {/* Subtle Optical Crosshair Highlight */}
+                  <div className="w-full h-full rounded-full bg-radial from-transparent via-transparent to-black/15 pointer-events-none" />
+                </div>
+              )}
 
             {/* Subtle Gradient for Bottom Contrast */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-40 pointer-events-none" />
