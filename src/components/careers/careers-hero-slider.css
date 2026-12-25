@@ -34,7 +34,7 @@
   inset: 0;
 }
 
-.careers-hero-slide--active .careers-hero-slide__image img {
+.careers-hero-slide--active .careers-hero-slide__image :is(img, video) {
   animation: careers-ken-burns 7s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 
@@ -367,7 +367,7 @@
     transition: opacity 0.2s ease;
   }
 
-  .careers-hero-slide--active .careers-hero-slide__image img {
+  .careers-hero-slide--active .careers-hero-slide__image :is(img, video) {
     animation: none;
   }
 

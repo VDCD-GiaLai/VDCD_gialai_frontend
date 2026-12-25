@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/media-image";
 import { ArrowRight, ArrowUpRight, MapPin } from "@phosphor-icons/react";
 import {
   fetchProjectHeroSlidesFromApi,

@@ -1,3 +1,4 @@
+import { isVideoUrl } from "@/lib/image-utils";
 import { API_BASE_URL, USE_MOCK_DATA } from "@/config/env";
 import { MOCK_PAGE_BANNERS } from "@/data/banners.data";
 import { fetchWithFallback, getClientCache } from "@/lib/client-cache";
@@ -38,7 +39,7 @@ export const getCachedPageBanner = (
 
 /** Preload image in browser memory for instant display */
 const preloadBannerImage = (imageUrl: string) => {
-  if (typeof window !== "undefined" && imageUrl) {
+  if (typeof window !== "undefined" && imageUrl && !isVideoUrl(imageUrl)) {
     const img = new Image();
     img.src = imageUrl;
   }
