@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { ChatwootWidget } from "@/components/layout/chatwoot-widget";
 
 const FloatingContactWidget = dynamic(
   () =>
@@ -57,6 +58,7 @@ export function ClientLayoutWidgets() {
   return (
     <>
       <FloatingContactWidget />
+      <ChatwootWidget />
       <PageTransitionOverlay />
     </>
   );
